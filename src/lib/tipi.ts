@@ -45,3 +45,5 @@ export type Movimento = { id: number; squadra_id: number; importo: number; tipo:
 export type Under21 = { id: number; giocatore_id: number; squadra_id: number; costo: number; presenze: number; stato: string };
 
 export type Regola = { chiave: string; valore: number; descrizione: string };
+
+export type PuntoFvm = { giornata: number; data: string; fvm: number };
