@@ -6,8 +6,8 @@ const VOCI = [
   { href: "/", icona: "🏆", nome: "Home" },
   { href: "/squadre", icona: "🛡️", nome: "Squadre" },
   { href: "/giocatori", icona: "🔎", nome: "Giocatori" },
+  { href: "/mercato", icona: "🔁", nome: "Mercato" },
   { href: "/calendario", icona: "📅", nome: "Calendario" },
-  { href: "/regolamento", icona: "📖", nome: "Regole" },
   { href: "/area", icona: "👤", nome: "Area" },
 ];
 
