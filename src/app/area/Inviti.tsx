@@ -6,12 +6,12 @@ type Riga = { email: string; nome: string | null; squadra: string; entrato: bool
 const OGGETTO = "Fanta a Contratti: il tuo link personale per entrare nella nuova app (da Filippo)";
 const testo = (nome: string | null, link: string) =>
   `Ciao${nome ? " " + nome : ""}, scusa la mail: ho ricreato l'app del Fanta a Contratti.\n\n` +
-  `Clicca qui una volta e rimani loggato per un anno, senza dover rimettere la password:\n${link}\n\n` +
+  `Apri questo link e premi \"Entra\": rimani loggato per un anno, senza dover rimettere la password:\n${link}\n\n` +
   `Il link è personale, non girarlo a nessuno, e vale 24 ore: se scade chiedimene un altro.\n\n` +
   `Ti consiglio di aggiungere il collegamento sullo sfondo del telefono, così ce l'hai tipo l'app del Bruco:\n` +
   `- iPhone (Safari): tasto Condividi → Aggiungi alla schermata Home\n` +
   `- Android (Chrome): menu ⋮ → Aggiungi a schermata Home\n` +
-  `Fallo dal browser in cui si è aperto il link.\n\nFilippo`;
+  `Se il link si apre dentro l'app Gmail, prima di premere Entra scegli \"Apri in Safari\" (iPhone) o \"Apri in Chrome\" (Android).\n\nFilippo`;
 
 export default function Inviti({ righe }: { righe: Riga[] }) {
   const [stato, setStato] = useState<Record<string, string>>({});

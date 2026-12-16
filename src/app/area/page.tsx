@@ -2,7 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Caricamento, Scheda } from "@/components/ui";
 import { squadre } from "@/lib/dati";
-import { utenteCorrente } from "@/lib/sessione";
+import { clientServer, utenteCorrente } from "@/lib/sessione";
+
+async function segna() {
+  try { const sb = await clientServer(); await sb.rpc("segna_accesso"); } catch { /* non bloccante */ }
+}
 import { clientAdmin } from "@/lib/admin";
 import Inviti from "./Inviti";
 
@@ -19,6 +23,7 @@ async function Contenuto() {
     );
   }
   const sq = profilo?.squadra_id ? (await squadre()).find((s) => s.id === profilo.squadra_id) : undefined;
+  if (profilo) await segna();
   return (
     <>
       <Scheda titolo="Il tuo account">
@@ -32,6 +37,7 @@ async function Contenuto() {
           <p className="mt-2 text-sm text-amber-300">Questa email non è ancora abilitata: chiedi all&apos;admin di aggiungerti.</p>
         )}
       </Scheda>
+      {profilo?.ruolo === "admin" && <Link href="/admin" className="block rounded-xl bg-amber-400 px-4 py-3 text-center font-semibold text-slate-950">🛠️ Pannello admin</Link>}
       {profilo?.ruolo === "admin" && <PannelloInviti />}
       {profilo && (
         <Scheda titolo="🔁 Le tue operazioni">
@@ -66,13 +72,13 @@ export default function Area() {
 async function PannelloInviti() {
   const admin = clientAdmin();
   if (!admin) return <Scheda titolo="✉️ Inviti"><p className="text-sm text-amber-300">Manca la chiave segreta SUPABASE_SERVICE_ROLE_KEY su Vercel.</p></Scheda>;
-  const [{ data: inv }, { data: ut }, sq] = await Promise.all([
+  const [{ data: inv }, { data: pr }, sq] = await Promise.all([
     admin.from("inviti").select("email,nome,squadra_id").order("squadra_id"),
-    admin.auth.admin.listUsers({ perPage: 200 }),
+    admin.from("profili").select("email,ultimo_accesso"),
     squadre(),
   ]);
-  // "entrato" = ha davvero aperto il link almeno una volta (ultimo accesso registrato)
-  const dentro = new Set((ut?.users ?? []).filter((u) => u.last_sign_in_at).map((u) => String(u.email).toLowerCase()));
+  // "entrato" = ha premuto Entra (o aperto il link di Supabase) e il sito lo ha registrato
+  const dentro = new Set((pr ?? []).filter((p) => p.ultimo_accesso).map((p) => String(p.email).toLowerCase()));
   const nome = Object.fromEntries(sq.map((s) => [s.id, s.nome]));
   const righe = (inv ?? []).map((i) => ({ email: i.email, nome: i.nome, squadra: nome[i.squadra_id] ?? "", entrato: dentro.has(i.email.toLowerCase()) }));
   return (
