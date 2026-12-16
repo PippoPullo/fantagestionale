@@ -24,7 +24,7 @@ const DECISIONI: string[] = [
   "**Classifica a parità di punti**: come Leghe Fantacalcio (differenza reti, gol fatti, punteggio totale), non con gli scontri diretti.",
   "**Monte contratti** = anni residui + anni del rinnovo, sempre ≤ 55 (blocco automatico).",
   "**Acquisto**: subito prezzo d'asta + bonus alla firma. **Stipendi in due rate** (1° febbraio e 30 giugno), ognuna metà per eccesso; chi è preso d'inverno paga solo quella di giugno.",
-  "**Svincolo volontario**: subito stipendio × anni residui + penale del 10% dello stipendio per ogni anno residuo.",
+  "**Svincolo volontario**: si paga subito lo stipendio che resta (stipendio × anni residui, meno la rata del 1° febbraio se già pagata). Nessuna penale.",
   "**Blocco 12 mesi** per qualsiasi uscita.",
   "**Estero**: prezzo d'acquisto originale × quotazione attuale / stipendio dell'ultimo contratto (× 0,5 prima asta). Prestito nella realtà: o chiudi il contratto e incassi la quotazione attuale, o lo tieni (contano solo gli anni).",
   "**Prestiti tra squadre**: stipendio e tetto divisi in proporzione, anni al proprietario; durata fino al 30 giugno scelto.",
