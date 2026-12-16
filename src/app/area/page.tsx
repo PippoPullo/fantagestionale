@@ -35,6 +35,14 @@ async function Contenuto() {
           <p className="text-sm text-slate-400">Qui troverai le tue operazioni: proposte di mercato, offerte ricevute, rinnovi e svincoli{profilo.ruolo === "admin" ? ", più il pannello per approvarle" : ""}.</p>
         </Scheda>
       )}
+      <Scheda titolo="📲 Mettilo sulla schermata Home">
+        <ul className="space-y-1 text-sm text-slate-300">
+          <li><b>iPhone</b> (Safari): tasto Condividi ⬆️ → <i>Aggiungi alla schermata Home</i>.</li>
+          <li><b>Android</b> (Chrome): menu ⋮ → <i>Aggiungi a schermata Home</i>.</li>
+          <li><b>PC</b>: aggiungilo ai preferiti.</li>
+        </ul>
+        <p className="mt-2 text-xs text-slate-400">Fallo dallo stesso browser con cui hai aperto il link della mail: resti collegato e non devi più rifare l&apos;accesso.</p>
+      </Scheda>
       <form action="/esci" method="post">
         <button className="w-full rounded-xl bg-slate-800 px-4 py-3 text-sm text-slate-300">Esci</button>
       </form>
