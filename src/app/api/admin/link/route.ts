@@ -19,6 +19,8 @@ export async function POST(request: NextRequest) {
     email: mail,
     options: { redirectTo: `${request.nextUrl.origin}/auth/conferma` },
   });
-  if (error || !data?.properties?.action_link) return NextResponse.json({ errore: error?.message || "Link non generato" }, { status: 500 });
-  return NextResponse.json({ link: data.properties.action_link });
+  const codice = data?.properties?.hashed_token;
+  if (error || !codice) return NextResponse.json({ errore: error?.message || "Link non generato" }, { status: 500 });
+  // il codice va dopo "#": non arriva a nessun server e si usa solo premendo "Entra"
+  return NextResponse.json({ link: `${request.nextUrl.origin}/entra#t=${codice}` });
 }
