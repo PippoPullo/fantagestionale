@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { Caricamento, Numero, Ruolo, Scheda } from "@/components/ui";
 import { bonusFirma, penaleSvincolo } from "@/lib/calcoli";
 import {
-  contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, storicoQuotazioni, under21Giocatore,
+  contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, quotazioniGiornata, under21Giocatore,
 } from "@/lib/dati";
 
 function Grafico({ punti }: { punti: { etichetta: string; valore: number; data: string }[] }) {
-  if (punti.length < 2) return <p className="text-sm text-slate-400">Solo un valore disponibile: il grafico si riempie a ogni aggiornamento del listone.</p>;
+  if (punti.length < 2) return <p className="text-sm text-slate-400">Andamento non ancora disponibile.</p>;
   const valori = punti.map((p) => p.valore);
   const max = Math.max(...valori), min = Math.min(...valori);
   const span = Math.max(1, max - min);
@@ -33,7 +33,7 @@ function Grafico({ punti }: { punti: { etichetta: string; valore: number; data: 
           </g>
         ))}
       </svg>
-      <p className="mt-3 text-xs text-slate-500">Quotazione Mantra (Qi a inizio stagione, poi una rilevazione per ogni aggiornamento del listone). Variazione da inizio stagione: <b className={ultimo - primo >= 0 ? "text-emerald-400" : "text-rose-400"}>{ultimo - primo > 0 ? "+" : ""}{ultimo - primo}</b>.</p>
+      <p className="mt-3 text-xs text-slate-500">Quotazione Mantra dopo ogni giornata di Serie A (fonte fantacalcio.it). Variazione da inizio stagione: <b className={ultimo - primo >= 0 ? "text-emerald-400" : "text-rose-400"}>{ultimo - primo > 0 ? "+" : ""}{ultimo - primo}</b>.</p>
     </div>
   );
 }
@@ -45,17 +45,16 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
   const g = await giocatore(id);
   if (!g) notFound();
   const [stats, storico, contratti, attivo, u21, sq, rg, st] = await Promise.all([
-    statistiche(id), storicoQuotazioni(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(),
+    statistiche(id), quotazioniGiornata(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(),
   ]);
   const nomeSq = Object.fromEntries(sq.map((s) => [s.id, s]));
   const s = stats.find((x) => x.stagione_id === st.id);
   const u = u21.find((x) => x.stato === "attivo");
 
-  const fmtData = (d: string) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "short" });
   const punti: { etichetta: string; valore: number; data: string }[] = [];
-  if (g.quotazione_iniziale !== null) punti.push({ etichetta: "Qi", valore: g.quotazione_iniziale, data: "inizio stagione" });
-  for (const p of storico) punti.push({ etichetta: fmtData(p.data), valore: p.quotazione, data: fmtData(p.data) });
-  if (!storico.length || storico[storico.length - 1].quotazione !== g.quotazione) punti.push({ etichetta: "oggi", valore: g.quotazione, data: "oggi" });
+  if (g.quotazione_iniziale !== null && (!storico.length || storico[0].giornata > 1)) punti.push({ etichetta: "Qi", valore: g.quotazione_iniziale, data: "inizio stagione" });
+  for (const p of storico) punti.push({ etichetta: String(p.giornata), valore: p.quotazione, data: `${p.giornata}ª giornata` });
+  if (!storico.length) punti.push({ etichetta: "oggi", valore: g.quotazione, data: "oggi" });
 
   const fmt = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? "–" : Number(v).toFixed(d).replace(".", ","));
 
