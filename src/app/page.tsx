@@ -90,7 +90,7 @@ async function Contenuto() {
         </div>
         <p className="mt-2 text-xs text-slate-400">Luxury = stima se il 30 giugno la rosa fosse questa (50% di quanto si supera il tetto, minimo 10).</p>
       </Scheda>
-      <p className="text-center text-xs text-slate-500">Stagione {st?.nome}</p>
+      <p className="text-center text-xs text-slate-500">Stagione {st?.nome} · <a href="/regolamento" className="text-sky-300 underline">📖 Regolamento</a></p>
     </>
   );
 }
