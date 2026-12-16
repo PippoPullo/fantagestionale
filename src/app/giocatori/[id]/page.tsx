@@ -4,23 +4,38 @@ import { Suspense } from "react";
 import { Caricamento, Numero, Ruolo, Scheda } from "@/components/ui";
 import { bonusFirma, penaleSvincolo } from "@/lib/calcoli";
 import {
-  contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, storicoQuotazioni, under21Giocatore,
+  contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, storicoFvm, under21Giocatore,
 } from "@/lib/dati";
 
-function Grafico({ punti }: { punti: { etichetta: string; valore: number }[] }) {
-  if (punti.length < 2) return <p className="text-sm text-slate-400">Servono almeno due rilevazioni: il grafico si riempie a ogni aggiornamento del listone.</p>;
-  const max = Math.max(...punti.map((p) => p.valore)), min = Math.min(...punti.map((p) => p.valore));
+function Grafico({ punti }: { punti: { etichetta: string; valore: number; data: string }[] }) {
+  if (punti.length < 2) return <p className="text-sm text-slate-400">Storico non ancora disponibile per questo giocatore.</p>;
+  const valori = punti.map((p) => p.valore);
+  const max = Math.max(...valori), min = Math.min(...valori);
   const span = Math.max(1, max - min);
-  const xy = punti.map((p, i) => [(i / (punti.length - 1)) * 100, 90 - ((p.valore - min) / span) * 80]);
+  const W = 100, H = 60;
+  const xy = punti.map((p, i) => [4 + (i / (punti.length - 1)) * (W - 8), 6 + (1 - (p.valore - min) / span) * (H - 12)]);
+  const ultimo = valori[valori.length - 1], primo = valori[0];
   return (
     <div>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-36 w-full">
-        <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" fill="#38bdf8" />)}
-      </svg>
-      <div className="mt-1 flex justify-between text-[11px] text-slate-400">
-        {punti.map((p, i) => <span key={i} className="text-center">{p.etichetta}<br /><b className="text-slate-200">{p.valore}</b></span>)}
+      <div className="mb-3 grid grid-cols-4 gap-2 text-center text-xs">
+        {[["Inizio", primo], ["Oggi", ultimo], ["Max", max], ["Min", min]].map(([k, v]) => (
+          <div key={k} className="rounded-lg bg-slate-800/60 py-1.5"><div className="text-[10px] uppercase text-slate-400">{k}</div><b className="tabular-nums">{v}</b></div>
+        ))}
       </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-44 w-full overflow-visible">
+        <polygon points={`${xy[0][0]},${H} ${xy.map(([x, y]) => `${x},${y}`).join(" ")} ${xy[xy.length - 1][0]},${H}`} fill="#38bdf8" opacity="0.12" />
+        <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {xy.map(([x, y], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r="1.3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <title>{`${punti[i].etichetta} · ${punti[i].data}: ${punti[i].valore}`}</title>
+          </g>
+        ))}
+      </svg>
+      <div className="mt-1 flex justify-between px-[2%] text-[10px] tabular-nums text-slate-500">
+        {punti.map((p, i) => <span key={i} className="w-0 text-center">{p.etichetta}</span>)}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">FantaValore di Mercato Mantra di fantacalcio.it, aggiornato a ogni giornata. Variazione da inizio stagione: <b className={ultimo - primo >= 0 ? "text-emerald-400" : "text-rose-400"}>{ultimo - primo > 0 ? "+" : ""}{ultimo - primo}</b>.</p>
     </div>
   );
 }
@@ -32,16 +47,17 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
   const g = await giocatore(id);
   if (!g) notFound();
   const [stats, storico, contratti, attivo, u21, sq, rg, st] = await Promise.all([
-    statistiche(id), storicoQuotazioni(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(),
+    statistiche(id), storicoFvm(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(),
   ]);
   const nomeSq = Object.fromEntries(sq.map((s) => [s.id, s]));
   const s = stats.find((x) => x.stagione_id === st.id);
   const u = u21.find((x) => x.stato === "attivo");
 
-  const punti: { etichetta: string; valore: number }[] = [];
-  if (g.quotazione_iniziale) punti.push({ etichetta: "inizio stagione", valore: g.quotazione_iniziale });
-  for (const p of storico) punti.push({ etichetta: new Date(p.data).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }), valore: p.quotazione });
-  if (!storico.length) punti.push({ etichetta: "oggi", valore: g.quotazione });
+  const punti = storico.map((p) => ({
+    etichetta: p.giornata === 0 ? "pre" : `${p.giornata}ª`,
+    valore: p.fvm,
+    data: new Date(p.data).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }),
+  }));
 
   const fmt = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? "–" : Number(v).toFixed(d).replace(".", ","));
 
@@ -55,6 +71,9 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
         <div className="rounded-xl bg-slate-800 px-3 py-2 text-center">
           <div className="text-[10px] uppercase text-slate-400">Quotazione</div>
           <div className="text-2xl font-bold tabular-nums">{g.quotazione}</div>
+          {g.quotazione_iniziale !== null && g.quotazione_iniziale !== g.quotazione && (
+            <div className={`text-[11px] ${g.quotazione > g.quotazione_iniziale ? "text-emerald-400" : "text-rose-400"}`}>da {g.quotazione_iniziale}</div>
+          )}
         </div>
       </div>
 
@@ -111,7 +130,7 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
         ) : <p className="text-sm text-slate-400">Nessuna statistica.</p>}
       </Scheda>
 
-      <Scheda titolo="📈 Andamento della quotazione">
+      <Scheda titolo="📈 Andamento del valore (FVM)">
         <Grafico punti={punti} />
       </Scheda>
 
