@@ -18,13 +18,15 @@ export function bonusFirma(stipendio: number): number {
   return Math.max(1, resto > 5 ? base + 1 : base);
 }
 
-export function penaleSvincolo(stipendio: number, anni: number, pct = 10): number {
-  // D7: pct% dello stipendio per ogni anno residuo, arrotondata come il bonus alla firma, minimo 1
-  if (anni <= 0) return 0;
-  const num = stipendio * anni * pct;
-  const q = Math.floor(num / 100), r = num % 100;
-  return Math.max(1, r > 50 ? q + 1 : q);
+/** Svincolo volontario (sez. 8, D7): si pagano subito gli stipendi che restano da pagare.
+ *  Stipendio × anni residui, meno la rata del 1° febbraio se è già stata pagata in questa stagione. */
+export function costoSvincolo(stipendio: number, anniResidui: number, stagioneId: number, oggi = new Date()): number {
+  const rataPagata = oggi >= new Date(stagioneId + 1, 1, 1) ? Math.ceil(stipendio / 2) : 0;
+  return Math.max(0, stipendio * anniResidui - rataPagata);
 }
+
+/** @deprecated penale abolita (D7): resta solo per compatibilità */
+export const penaleSvincolo = (..._a: unknown[]): number => 0;
 
 const ORDINE_RUOLI: Record<string, number> = { POR: 0, DS: 1, DC: 1, DD: 1, B: 1, E: 2, M: 2, C: 2, W: 3, T: 3, A: 4, PC: 4 };
 
