@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Caricamento, Numero, Ruolo, Scheda } from "@/components/ui";
+import AzioniContratto from "@/components/AzioniContratto";
+import { utenteCorrente } from "@/lib/sessione";
 import { bonusFirma, costoSvincolo } from "@/lib/calcoli";
 import {
   contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, quotazioniGiornata, under21Giocatore,
@@ -44,9 +46,11 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
   if (!Number.isFinite(id)) notFound();
   const g = await giocatore(id);
   if (!g) notFound();
-  const [stats, storico, contratti, attivo, u21, sq, rg, st] = await Promise.all([
-    statistiche(id), quotazioniGiornata(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(),
+  const [stats, storico, contratti, attivo, u21, sq, rg, st, utente] = await Promise.all([
+    statistiche(id), quotazioniGiornata(id), contrattiGiocatore(id), contrattoAttivo(id), under21Giocatore(id), squadre(), regole(), stagioneAttiva(), utenteCorrente(),
   ]);
+  const prof = utente.profilo;
+  const mio = !!(attivo && prof && (prof.ruolo === "admin" || prof.squadra_id === attivo.squadra_id));
   const nomeSq = Object.fromEntries(sq.map((s) => [s.id, s]));
   const s = stats.find((x) => x.stagione_id === st.id);
   const u = u21.find((x) => x.stato === "attivo");
@@ -94,7 +98,16 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
               {attivo.anni_residui === 1 && !attivo.rinnovo_anni && <> Rinnovandolo oggi: stipendio {g.quotazione}, bonus alla firma {bonusFirma(g.quotazione)}.</>}
               {attivo.rinnovo_anni && <> Già rinnovato: {attivo.rinnovo_anni} anni a {attivo.rinnovo_stipendio} dal 1° luglio.</>}
             </p>
-            <p className="text-xs text-slate-500">Svincolarlo oggi costerebbe {costoSvincolo(attivo.stipendio, attivo.anni_residui, st.id)}: gli stipendi che restano da pagare (sez. 8).</p>
+            <p className="text-xs text-slate-500">Svincolarlo oggi costerebbe {attivo.invernale ? attivo.stipendio * attivo.anni_residui : costoSvincolo(attivo.stipendio, attivo.anni_residui, st.id)}: gli stipendi che restano da pagare (art. M5).</p>
+            {mio && (
+              <AzioniContratto contrattoId={attivo.id} nome={g.nome} anniResidui={attivo.anni_residui} giaRinnovato={!!attivo.rinnovo_anni}
+                inPrestito={!!attivo.in_prestito_a} quotazione={g.quotazione} bonus={bonusFirma(g.quotazione)}
+                costoSvincolo={attivo.invernale ? attivo.stipendio * attivo.anni_residui : costoSvincolo(attivo.stipendio, attivo.anni_residui, st.id)}
+                scadenza={`30/6/${attivo.stagione_fine + 1}`} />
+            )}
+            {!mio && prof?.squadra_id && !attivo.in_prestito_a && (
+              <Link href={`/mercato?chiedi=${attivo.id}`} className="inline-block rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-slate-950">🔁 Proponi uno scambio per {g.nome}</Link>
+            )}
           </div>
         ) : u ? (
           <p className="text-sm">Under 21 di <b>{nomeSq[u.squadra_id]?.nome}</b> · {u.presenze} presenze in formazione (alla 6ª passa in prima squadra).</p>
