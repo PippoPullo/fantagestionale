@@ -1,7 +1,7 @@
 import "server-only";
 import { leggi } from "@/lib/db";
 import { ordinaClassifica } from "@/lib/calcoli";
-import type { Contratto, ContrattoStorico, Giocatore, PuntoFvm, PuntoQuotazione, Statistica, Movimento, Partita, Regola, RigaClassifica, Squadra, Stagione, Under21 } from "@/lib/tipi";
+import type { Contratto, ContrattoStorico, Giocatore, PuntoFvm, QuotazioneGiornata, PuntoQuotazione, Statistica, Movimento, Partita, Regola, RigaClassifica, Squadra, Stagione, Under21 } from "@/lib/tipi";
 
 export async function stagioneAttiva() {
   const s = await leggi<Stagione>("stagioni", { eq: { attiva: true } });
@@ -46,3 +46,4 @@ export const contrattiGiocatore = (id: number) => leggi<ContrattoStorico>("contr
 export const contrattoAttivo = async (id: number) => (await leggi<Contratto>("v_contratti", { eq: { giocatore_id: id } }))[0];
 export const under21Giocatore = (id: number) => leggi<Under21>("under21", { eq: { giocatore_id: id } });
 export const storicoFvm = (id: number) => leggi<PuntoFvm>("fvm_storico", { eq: { giocatore_id: id }, order: [["data"]] });
+export const quotazioniGiornata = (id: number) => leggi<QuotazioneGiornata>("quotazioni_giornata", { eq: { giocatore_id: id }, order: [["giornata"]] });

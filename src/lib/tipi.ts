@@ -47,3 +47,4 @@ export type Under21 = { id: number; giocatore_id: number; squadra_id: number; co
 export type Regola = { chiave: string; valore: number; descrizione: string };
 
 export type PuntoFvm = { giornata: number; data: string; fvm: number };
+export type QuotazioneGiornata = { giornata: number; quotazione: number };
