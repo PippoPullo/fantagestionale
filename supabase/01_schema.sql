@@ -152,7 +152,7 @@ create table if not exists regole (
 -- Scadenze economiche già eseguite (per non pagare due volte)
 create table if not exists scadenze_eseguite (
   stagione_id   smallint not null references stagioni(id),
-  chiave        text not null,                 -- tranche_ott (1/10), tranche_gen (31/1), rata1_feb (1/2), tranche_apr (1/4), chiusura_30giu, apertura_1lug
+  chiave        text not null,                 -- tranche_ott (1/10), tranche_gen (1/1), rata1_feb (1/2), tranche_apr (1/4), chiusura_30giu, apertura_1lug
   eseguita_il   timestamptz not null default now(),
   nota          text,
   primary key (stagione_id, chiave)
