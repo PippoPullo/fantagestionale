@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Caricamento, Numero, Ruolo, Scheda } from "@/components/ui";
-import { bonusFirma, penaleSvincolo } from "@/lib/calcoli";
+import { bonusFirma, costoSvincolo } from "@/lib/calcoli";
 import {
   contrattiGiocatore, contrattoAttivo, giocatore, regole, squadre, stagioneAttiva, statistiche, quotazioniGiornata, under21Giocatore,
 } from "@/lib/dati";
@@ -94,7 +94,7 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
               {attivo.anni_residui === 1 && !attivo.rinnovo_anni && <> Rinnovandolo oggi: stipendio {g.quotazione}, bonus alla firma {bonusFirma(g.quotazione)}.</>}
               {attivo.rinnovo_anni && <> Già rinnovato: {attivo.rinnovo_anni} anni a {attivo.rinnovo_stipendio} dal 1° luglio.</>}
             </p>
-            <p className="text-xs text-slate-500">Svincolarlo oggi costerebbe {attivo.stipendio * attivo.anni_residui} di stipendi + {penaleSvincolo(attivo.stipendio, attivo.anni_residui, rg.penale_svincolo_pct ?? 10)} di penale (D7).</p>
+            <p className="text-xs text-slate-500">Svincolarlo oggi costerebbe {costoSvincolo(attivo.stipendio, attivo.anni_residui, st.id)}: gli stipendi che restano da pagare (sez. 8).</p>
           </div>
         ) : u ? (
           <p className="text-sm">Under 21 di <b>{nomeSq[u.squadra_id]?.nome}</b> · {u.presenze} presenze in formazione (alla 6ª passa in prima squadra).</p>
