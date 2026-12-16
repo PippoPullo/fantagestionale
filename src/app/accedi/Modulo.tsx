@@ -26,7 +26,7 @@ export default function Modulo() {
   return inviata ? (
     <div className="space-y-3 rounded-xl bg-slate-800/60 p-4 text-sm">
       <p>📧 Ti ho mandato una mail a <b>{email}</b> (mittente Supabase: guarda anche nello spam).</p>
-      <p><b>Tocca il link nella mail</b>: entri subito, anche se la apri da un altro dispositivo. Il link vale una sola volta e scade dopo un&apos;ora.</p>
+      <p><b>Tocca il link nella mail</b>: entri subito, anche se la apri da un altro dispositivo. Il link vale una sola volta e scade dopo 24 ore.</p>
       <button type="button" onClick={() => setInviata(false)} className="text-slate-400 underline">Non è arrivata? Riprova</button>
     </div>
   ) : (
