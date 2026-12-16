@@ -20,6 +20,7 @@ const REGOLAMENTO: string[] = [
 ];
 
 const DECISIONI: string[] = [
+  "**Classifica a parità di punti**: come Leghe Fantacalcio (differenza reti, gol fatti, punteggio totale), non con gli scontri diretti.",
   "**Monte contratti** = anni residui + anni del rinnovo, sempre ≤ 55 (blocco automatico).",
   "**Acquisto**: subito prezzo d'asta + bonus alla firma. **Stipendi in due rate** (31 gennaio e 30 giugno), ognuna metà per eccesso; chi è preso d'inverno paga solo quella di giugno.",
   "**Svincolo volontario**: subito stipendio × anni residui + penale del 10% dello stipendio per ogni anno residuo.",
