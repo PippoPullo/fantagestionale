@@ -1,0 +1,32 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const VOCI = [
+  { href: "/", icona: "🏆", nome: "Home" },
+  { href: "/squadre", icona: "🛡️", nome: "Squadre" },
+  { href: "/giocatori", icona: "🔎", nome: "Giocatori" },
+  { href: "/calendario", icona: "📅", nome: "Calendario" },
+  { href: "/regolamento", icona: "📖", nome: "Regole" },
+];
+
+export function Navigazione() {
+  const path = usePathname();
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950/95 backdrop-blur">
+      <ul className="mx-auto grid max-w-3xl grid-cols-5">
+        {VOCI.map((v) => {
+          const attiva = v.href === "/" ? path === "/" : path.startsWith(v.href);
+          return (
+            <li key={v.href}>
+              <Link href={v.href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${attiva ? "text-sky-300" : "text-slate-400"}`}>
+                <span className="text-lg leading-none">{v.icona}</span>
+                {v.nome}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
