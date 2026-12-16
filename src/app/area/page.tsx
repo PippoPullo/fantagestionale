@@ -34,8 +34,8 @@ async function Contenuto() {
       </Scheda>
       {profilo?.ruolo === "admin" && <PannelloInviti />}
       {profilo && (
-        <Scheda titolo="In arrivo">
-          <p className="text-sm text-slate-400">Qui troverai le tue operazioni: proposte di mercato, offerte ricevute, rinnovi e svincoli{profilo.ruolo === "admin" ? ", più il pannello per approvarle" : ""}.</p>
+        <Scheda titolo="🔁 Le tue operazioni">
+          <p className="text-sm text-slate-400">Rinnovi e svincoli: apri un giocatore della tua rosa. Scambi e proposte ricevute: pagina <Link href="/mercato" className="text-sky-300 underline">Mercato</Link>.</p>
         </Scheda>
       )}
       <Scheda titolo="📲 Mettilo sulla schermata Home">
@@ -46,6 +46,7 @@ async function Contenuto() {
         </ul>
         <p className="mt-2 text-xs text-slate-400">Fallo dallo stesso browser con cui hai aperto il link della mail: resti collegato e non devi più rifare l&apos;accesso.</p>
       </Scheda>
+      <Link href="/regolamento" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">📖 Regolamento</Link>
       <form action="/esci" method="post">
         <button className="w-full rounded-xl bg-slate-800 px-4 py-3 text-sm text-slate-300">Esci</button>
       </form>
