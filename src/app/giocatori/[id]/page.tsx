@@ -12,8 +12,8 @@ function Grafico({ punti }: { punti: { etichetta: string; valore: number; data: 
   const valori = punti.map((p) => p.valore);
   const max = Math.max(...valori), min = Math.min(...valori);
   const span = Math.max(1, max - min);
-  const W = 100, H = 60;
-  const xy = punti.map((p, i) => [4 + (i / (punti.length - 1)) * (W - 8), 6 + (1 - (p.valore - min) / span) * (H - 12)]);
+  const W = 320, H = 150, L = 8, R = 8, T = 10, B = 22;
+  const xy = punti.map((p, i) => [L + (i / (punti.length - 1)) * (W - L - R), T + (1 - (p.valore - min) / span) * (H - T - B)]);
   const ultimo = valori[valori.length - 1], primo = valori[0];
   return (
     <div>
@@ -22,19 +22,17 @@ function Grafico({ punti }: { punti: { etichetta: string; valore: number; data: 
           <div key={k} className="rounded-lg bg-slate-800/60 py-1.5"><div className="text-[10px] uppercase text-slate-400">{k}</div><b className="tabular-nums">{v}</b></div>
         ))}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-44 w-full overflow-visible">
-        <polygon points={`${xy[0][0]},${H} ${xy.map(([x, y]) => `${x},${y}`).join(" ")} ${xy[xy.length - 1][0]},${H}`} fill="#38bdf8" opacity="0.12" />
-        <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full">
+        <polygon points={`${xy[0][0]},${H - B} ${xy.map(([x, y]) => `${x},${y}`).join(" ")} ${xy[xy.length - 1][0]},${H - B}`} fill="#38bdf8" opacity="0.12" />
+        <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round" />
         {xy.map(([x, y], i) => (
           <g key={i}>
-            <circle cx={x} cy={y} r="1.3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <circle cx={x} cy={y} r="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
             <title>{`${punti[i].etichetta} · ${punti[i].data}: ${punti[i].valore}`}</title>
+            <text x={x} y={H - 6} textAnchor="middle" fontSize="8" fill="#64748b">{punti[i].etichetta}</text>
           </g>
         ))}
       </svg>
-      <div className="mt-1 flex justify-between px-[2%] text-[10px] tabular-nums text-slate-500">
-        {punti.map((p, i) => <span key={i} className="w-0 text-center">{p.etichetta}</span>)}
-      </div>
       <p className="mt-3 text-xs text-slate-500">FantaValore di Mercato Mantra di fantacalcio.it, aggiornato a ogni giornata. Variazione da inizio stagione: <b className={ultimo - primo >= 0 ? "text-emerald-400" : "text-rose-400"}>{ultimo - primo > 0 ? "+" : ""}{ultimo - primo}</b>.</p>
     </div>
   );
