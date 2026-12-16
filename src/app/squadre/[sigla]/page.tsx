@@ -67,7 +67,7 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
                   <tr key={c.id} className={`border-t border-slate-800 ${c.fuori_serie_a || (c.in_prestito_a && c.squadra_id === s.id) ? "opacity-60" : ""}`}>
                     <td className="px-1 py-1.5"><Ruolo ruoli={c.ruoli} /></td>
                     <td className="px-1">
-                      <div className="font-medium">{c.nome}</div>
+                      <Link href={`/giocatori/${c.giocatore_id}`} className="font-medium hover:text-sky-300">{c.nome}</Link>
                       <div className="text-[11px] text-slate-400">{[c.squadra_a, ...note].filter(Boolean).join(" · ")}</div>
                     </td>
                     <td className="px-1 text-right">{c.stipendio}</td>
@@ -88,7 +88,7 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
           <ul className="divide-y divide-slate-800 text-sm">
             {u21.map((u) => (
               <li key={u.id} className="flex items-center justify-between py-1.5">
-                <span><Ruolo ruoli={nomeG[u.giocatore_id]?.ruoli ?? ""} /> {nomeG[u.giocatore_id]?.nome}</span>
+                <Link href={`/giocatori/${u.giocatore_id}`}><Ruolo ruoli={nomeG[u.giocatore_id]?.ruoli ?? ""} /> {nomeG[u.giocatore_id]?.nome}</Link>
                 <span className={`tabular-nums ${u.presenze >= 5 ? "text-amber-300" : "text-slate-400"}`}>{u.presenze} presenze</span>
               </li>
             ))}
