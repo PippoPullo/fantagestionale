@@ -18,6 +18,14 @@ export function bonusFirma(stipendio: number): number {
   return Math.max(1, resto > 5 ? base + 1 : base);
 }
 
+export function penaleSvincolo(stipendio: number, anni: number, pct = 10): number {
+  // D7: pct% dello stipendio per ogni anno residuo, arrotondata come il bonus alla firma, minimo 1
+  if (anni <= 0) return 0;
+  const num = stipendio * anni * pct;
+  const q = Math.floor(num / 100), r = num % 100;
+  return Math.max(1, r > 50 ? q + 1 : q);
+}
+
 const ORDINE_RUOLI: Record<string, number> = { POR: 0, DS: 1, DC: 1, DD: 1, B: 1, E: 2, M: 2, C: 2, W: 3, T: 3, A: 4, PC: 4 };
 
 export function ordineRuolo(ruoli: string): number {

@@ -22,7 +22,23 @@ export type Partita = {
   punti_casa: number | null; punti_ospite: number | null;
 };
 
-export type Giocatore = { id: number; nome: string; ruoli: string; squadra_a: string | null; quotazione: number; fvm: number | null };
+export type Giocatore = {
+  id: number; nome: string; ruoli: string; squadra_a: string | null; quotazione: number; fvm: number | null;
+  quotazione_iniziale: number | null; fc_url: string | null; fuori_lista: boolean;
+};
+
+export type Statistica = {
+  giocatore_id: number; stagione_id: number; presenze: number | null; media_voto: number | null; fantamedia: number | null;
+  gol: number | null; gol_subiti: number | null; rigori_segnati: number | null; rigori_tirati: number | null; rigori_parati: number | null;
+  assist: number | null; ammonizioni: number | null; espulsioni: number | null;
+};
+
+export type PuntoQuotazione = { data: string; quotazione: number; fvm: number | null };
+
+export type ContrattoStorico = {
+  id: number; giocatore_id: number; squadra_id: number; stipendio: number; stagione_inizio: number; stagione_fine: number;
+  prezzo_acquisto: number; stato: string; creato_il: string; chiuso_il: string | null; note: string | null;
+};
 
 export type Movimento = { id: number; squadra_id: number; importo: number; tipo: string; descrizione: string; creato_il: string };
 

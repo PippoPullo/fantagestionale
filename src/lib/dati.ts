@@ -1,7 +1,7 @@
 import "server-only";
 import { leggi } from "@/lib/db";
 import { ordinaClassifica } from "@/lib/calcoli";
-import type { Contratto, Giocatore, Movimento, Partita, Regola, RigaClassifica, Squadra, Stagione, Under21 } from "@/lib/tipi";
+import type { Contratto, ContrattoStorico, Giocatore, PuntoQuotazione, Statistica, Movimento, Partita, Regola, RigaClassifica, Squadra, Stagione, Under21 } from "@/lib/tipi";
 
 export async function stagioneAttiva() {
   const s = await leggi<Stagione>("stagioni", { eq: { attiva: true } });
@@ -35,3 +35,13 @@ export const movimenti = (squadraId: number) =>
 
 export const under21 = (squadraId?: number) =>
   leggi<Under21>("under21", { eq: squadraId ? { squadra_id: squadraId, stato: "attivo" } : { stato: "attivo" } });
+
+export async function giocatore(id: number) {
+  const g = await leggi<Giocatore>("giocatori", { eq: { id } });
+  return g[0];
+}
+export const statistiche = (id: number) => leggi<Statistica>("statistiche", { eq: { giocatore_id: id }, order: [["stagione_id", false]] });
+export const storicoQuotazioni = (id: number) => leggi<PuntoQuotazione>("quotazioni_storico", { eq: { giocatore_id: id }, order: [["data"]] });
+export const contrattiGiocatore = (id: number) => leggi<ContrattoStorico>("contratti", { eq: { giocatore_id: id }, order: [["creato_il", false]] });
+export const contrattoAttivo = async (id: number) => (await leggi<Contratto>("v_contratti", { eq: { giocatore_id: id } }))[0];
+export const under21Giocatore = (id: number) => leggi<Under21>("under21", { eq: { giocatore_id: id } });
