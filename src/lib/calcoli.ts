@@ -37,32 +37,11 @@ export const STADI: Record<string, string> = {
   Grande: "75.000 posti · +1,5 in casa",
 };
 
-// Sez. 10: criteri della Serie A prima degli spareggi.
-// A parità di punti: punti negli scontri diretti, differenza reti negli scontri diretti,
-// differenza reti generale, gol fatti, punteggio fanta totale.
+// Ordine a parità di punti: come Leghe Fantacalcio (decisione D29 del 16/12/2026):
+// differenza reti, gol fatti, punteggio fanta totale.
 type RigaCl = { squadra_id: number; punti: number; dr: number; gf: number; fanta_totali: number };
-type PartitaCl = { casa_id: number; ospite_id: number; punti_casa: number | null; punti_ospite: number | null };
 
-export function ordinaClassifica<T extends RigaCl>(righe: T[], partite: PartitaCl[]): T[] {
-  const giocate = partite.filter((p) => p.punti_casa !== null);
-  const gruppi = new Map<number, T[]>();
-  for (const r of righe) gruppi.set(r.punti, [...(gruppi.get(r.punti) ?? []), r]);
-  const out: T[] = [];
-  for (const punti of [...gruppi.keys()].sort((a, b) => b - a)) {
-    const g = gruppi.get(punti)!;
-    const ids = new Set(g.map((r) => r.squadra_id));
-    const h2h = new Map<number, { pt: number; dr: number }>();
-    for (const p of giocate) {
-      if (!ids.has(p.casa_id) || !ids.has(p.ospite_id)) continue;
-      const gc = gol(p.punti_casa), go = gol(p.punti_ospite);
-      const c = h2h.get(p.casa_id) ?? { pt: 0, dr: 0 }, o = h2h.get(p.ospite_id) ?? { pt: 0, dr: 0 };
-      c.pt += gc > go ? 3 : gc === go ? 1 : 0; o.pt += go > gc ? 3 : gc === go ? 1 : 0;
-      c.dr += gc - go; o.dr += go - gc;
-      h2h.set(p.casa_id, c); h2h.set(p.ospite_id, o);
-    }
-    const k = (r: T) => h2h.get(r.squadra_id) ?? { pt: 0, dr: 0 };
-    g.sort((a, b) => k(b).pt - k(a).pt || k(b).dr - k(a).dr || b.dr - a.dr || b.gf - a.gf || Number(b.fanta_totali) - Number(a.fanta_totali));
-    out.push(...g);
-  }
-  return out;
+export function ordinaClassifica<T extends RigaCl>(righe: T[], _partite?: unknown): T[] {
+  void _partite;
+  return [...righe].sort((a, b) => b.punti - a.punti || b.dr - a.dr || b.gf - a.gf || Number(b.fanta_totali) - Number(a.fanta_totali));
 }
