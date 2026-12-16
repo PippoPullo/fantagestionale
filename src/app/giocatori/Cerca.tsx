@@ -12,7 +12,7 @@ const RUOLI = ["Por", "Dc", "Dd", "Ds", "B", "E", "M", "C", "W", "T", "A", "Pc"]
 export function Cerca({ righe }: { righe: RigaGiocatore[] }) {
   const [testo, setTesto] = useState("");
   const [ruolo, setRuolo] = useState("");
-  const [stato, setStato] = useState<"tutti" | "liberi" | "presi">("tutti");
+  const [stato, setStato] = useState<"tutti" | "liberi" | "presi">("liberi");
   const filtrate = useMemo(() => {
     const t = testo.trim().toLowerCase();
     return righe
@@ -41,7 +41,7 @@ export function Cerca({ righe }: { righe: RigaGiocatore[] }) {
         {filtrate.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-2 py-2 text-sm">
             <div className="min-w-0">
-              <div className="truncate font-medium">{r.nome} <span className="text-[11px] text-slate-400">{r.ruoli}</span></div>
+              <Link href={`/giocatori/${r.id}`} className="block truncate font-medium hover:text-sky-300">{r.nome} <span className="text-[11px] text-slate-400">{r.ruoli}</span></Link>
               <div className="truncate text-[11px] text-slate-400">
                 {r.squadra_a ?? "—"} · {r.fanta ? (
                   <Link href={`/squadre/${r.sigla}`} className="text-sky-300">{r.fanta}{r.u21 ? " (U21)" : ""}</Link>
