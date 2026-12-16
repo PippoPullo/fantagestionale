@@ -31,7 +31,9 @@ const DECISIONI: string[] = [
   "**Scambi oltre 10**: votazione nel gruppo, esito inserito dall'admin.",
   "**Luxury tax**: un solo controllo al 30 giugno. Ridistribuzione: 1 credito a testa a giri, l'avanzo alle più basse.",
   "**30 giugno**: tutto insieme; se la cassa va sotto zero scattano gli svincoli forzati. Cassa negativa dopo la rata del 1° febbraio = mercato bloccato finché non rientra.",
-  "**U21**: +30 a stagione cumulabili; presenza = inserito in formazione; svincolare un U21 non rimborsa il budget.",
+  "**U21**: +30 a stagione cumulabili; presenza = inserito in formazione; svincolare un U21 non rimborsa il budget. Conta l'**anno di nascita**: nella stagione 2026/27 sono U21 i nati dal 2005 in poi.",
+  "**Aste**: i giocatori si prendono **solo all'asta** (niente svincolati fuori asta). Asta classica, chiamate in ordine casuale per macroruolo (portieri, difensori, centrocampisti, trequartisti, attaccanti) secondo il primo ruolo di Leghe.",
+  "**Contratto non assegnato** entro la giornata successiva all'acquisto: diventa di **1 anno**.",
   "**Risultati** da Leghe Fantacalcio; i soldi veri sono solo un promemoria.",
   "**Rinnovo**: lo fa l'allenatore, stipendio = quotazione attuale, costo = bonus alla firma. **Stadio**: lo potenzia l'admin."
 ];
