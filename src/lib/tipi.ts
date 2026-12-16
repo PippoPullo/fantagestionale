@@ -48,3 +48,8 @@ export type Regola = { chiave: string; valore: number; descrizione: string };
 
 export type PuntoFvm = { giornata: number; data: string; fvm: number };
 export type QuotazioneGiornata = { giornata: number; quotazione: number };
+
+export type Operazione = {
+  id: number; tipo: string; stato: string; da_squadra_id: number | null; a_squadra_id: number | null;
+  dettagli: Record<string, unknown>; creato_il: string; aggiornato_il: string;
+};
