@@ -65,12 +65,13 @@ export default function Area() {
 async function PannelloInviti() {
   const admin = clientAdmin();
   if (!admin) return <Scheda titolo="✉️ Inviti"><p className="text-sm text-amber-300">Manca la chiave segreta SUPABASE_SERVICE_ROLE_KEY su Vercel.</p></Scheda>;
-  const [{ data: inv }, { data: pr }, sq] = await Promise.all([
+  const [{ data: inv }, { data: ut }, sq] = await Promise.all([
     admin.from("inviti").select("email,nome,squadra_id").order("squadra_id"),
-    admin.from("profili").select("email"),
+    admin.auth.admin.listUsers({ perPage: 200 }),
     squadre(),
   ]);
-  const dentro = new Set((pr ?? []).map((p) => String(p.email).toLowerCase()));
+  // "entrato" = ha davvero aperto il link almeno una volta (ultimo accesso registrato)
+  const dentro = new Set((ut?.users ?? []).filter((u) => u.last_sign_in_at).map((u) => String(u.email).toLowerCase()));
   const nome = Object.fromEntries(sq.map((s) => [s.id, s.nome]));
   const righe = (inv ?? []).map((i) => ({ email: i.email, nome: i.nome, squadra: nome[i.squadra_id] ?? "", entrato: dentro.has(i.email.toLowerCase()) }));
   return (
