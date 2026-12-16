@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { Caricamento, Scheda } from "@/components/ui";
 import { squadre } from "@/lib/dati";
 import { utenteCorrente } from "@/lib/sessione";
+import { clientAdmin } from "@/lib/admin";
+import Inviti from "./Inviti";
 
 export const metadata = { title: "La mia area · FantaBrucone" };
 
@@ -30,6 +32,7 @@ async function Contenuto() {
           <p className="mt-2 text-sm text-amber-300">Questa email non è ancora abilitata: chiedi all&apos;admin di aggiungerti.</p>
         )}
       </Scheda>
+      {profilo?.ruolo === "admin" && <PannelloInviti />}
       {profilo && (
         <Scheda titolo="In arrivo">
           <p className="text-sm text-slate-400">Qui troverai le tue operazioni: proposte di mercato, offerte ricevute, rinnovi e svincoli{profilo.ruolo === "admin" ? ", più il pannello per approvarle" : ""}.</p>
@@ -56,5 +59,24 @@ export default function Area() {
       <h1 className="text-2xl font-bold">👤 La mia area</h1>
       <Suspense fallback={<Caricamento />}><Contenuto /></Suspense>
     </main>
+  );
+}
+
+async function PannelloInviti() {
+  const admin = clientAdmin();
+  if (!admin) return <Scheda titolo="✉️ Inviti"><p className="text-sm text-amber-300">Manca la chiave segreta SUPABASE_SERVICE_ROLE_KEY su Vercel.</p></Scheda>;
+  const [{ data: inv }, { data: pr }, sq] = await Promise.all([
+    admin.from("inviti").select("email,nome,squadra_id").order("squadra_id"),
+    admin.from("profili").select("email"),
+    squadre(),
+  ]);
+  const dentro = new Set((pr ?? []).map((p) => String(p.email).toLowerCase()));
+  const nome = Object.fromEntries(sq.map((s) => [s.id, s.nome]));
+  const righe = (inv ?? []).map((i) => ({ email: i.email, nome: i.nome, squadra: nome[i.squadra_id] ?? "", entrato: dentro.has(i.email.toLowerCase()) }));
+  return (
+    <Scheda titolo="✉️ Inviti (solo admin)">
+      <p className="mb-2 text-xs text-slate-400">&quot;Prepara mail&quot; crea il link personale (vale 24 ore) e apre la tua app di posta con la mail già scritta: controlli e premi Invia.</p>
+      <Inviti righe={righe} />
+    </Scheda>
   );
 }
