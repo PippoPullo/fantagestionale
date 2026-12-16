@@ -23,7 +23,7 @@ export default function Conferma() {
       } else {
         ok = !!(await sb.auth.getSession()).data.session;
       }
-      if (ok) { router.replace("/area"); router.refresh(); } else setErrore(true);
+      if (ok) { await sb.rpc("segna_accesso"); router.replace("/area"); router.refresh(); } else setErrore(true);
     })();
   }, [router]);
 
