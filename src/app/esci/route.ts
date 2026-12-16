@@ -1,1 +1,8 @@
-export async function POST() { return new Response(null, { status: 204 }); }
+import { NextResponse, type NextRequest } from "next/server";
+import { clientServer } from "@/lib/sessione";
+
+export async function POST(request: NextRequest) {
+  const sb = await clientServer();
+  await sb.auth.signOut();
+  return NextResponse.redirect(new URL("/", request.nextUrl.origin), 303);
+}
