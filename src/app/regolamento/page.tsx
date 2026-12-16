@@ -6,7 +6,7 @@ export const metadata = { title: "Regolamento" };
 const REGOLAMENTO: string[] = [
   "**Attenzione alla scadenza dei contratti al 30 giugno.**",
   "**1. Budget iniziale e rosa.** Alla prima stagione 500 milioni solo per l'asta iniziale (giocatori + stadio); quello che avanza viene azzerato. Rosa minima: 3 portieri e 21 giocatori di movimento, nessun massimo. Modalità Mantra.",
-  "**2. Fondi annuali.** 480 milioni a stagione in 4 tranche da 120: 1° ottobre, 1° gennaio, 1° aprile, 30 giugno. La cassa è cumulabile e senza limiti.",
+  "**2. Fondi annuali.** 480 milioni a stagione in 4 tranche da 120: 1° ottobre, 31 gennaio, 1° aprile, 30 giugno. La cassa è cumulabile e senza limiti.",
   "**3. Under 21.** Budget di 30 milioni a stagione. Chi è preso all'asta principale non può andare nella rosa U21. L'asta U21 si fa subito dopo l'asta principale. Gli U21 non pesano sul monte stipendi. Dopo più di 5 presenze (alla 6ª) l'U21 passa in prima squadra: contratto entro il 30 giugno, altrimenti svincolato a 0. A 22 anni passa in prima squadra ed entra a libro paga al 30 giugno, con le normali regole; senza contratto entro il 30 giugno è svincolato a 0.",
   "**4. Salary cap e luxury tax.** Tetto stipendi 380. Si può superare pagando la luxury tax: il 50% dell'eccedenza per eccesso, minimo 10. Si riscuote entro il 30 giugno e si ridistribuisce interamente il 1° luglio tra chi ha rispettato il tetto, privilegiando le ultime in classifica, con al massimo 1 credito di differenza tra due squadre vicine. Vale anche con il bilancio negativo.",
   "**5. Bilancio negativo.** Se al 30 giugno la cassa non basta per gli stipendi, viene svincolato il giocatore con la quotazione più alta; la squadra incassa il 50% del prezzo d'acquisto diviso per gli anni di contratto (per eccesso; per un giocatore arrivato con uno scambio vale il prezzo pagato dalla prima squadra). Si ripete finché gli stipendi rimasti si possono pagare. In più, 3 punti di penalizzazione nella stagione successiva.",
@@ -20,16 +20,17 @@ const REGOLAMENTO: string[] = [
 ];
 
 const DECISIONI: string[] = [
+  "**Seconda tranche**: +120 accreditati il **31 gennaio**; il giorno dopo, **1° febbraio**, si paga la prima rata degli stipendi.",
   "**Classifica a parità di punti**: come Leghe Fantacalcio (differenza reti, gol fatti, punteggio totale), non con gli scontri diretti.",
   "**Monte contratti** = anni residui + anni del rinnovo, sempre ≤ 55 (blocco automatico).",
-  "**Acquisto**: subito prezzo d'asta + bonus alla firma. **Stipendi in due rate** (31 gennaio e 30 giugno), ognuna metà per eccesso; chi è preso d'inverno paga solo quella di giugno.",
+  "**Acquisto**: subito prezzo d'asta + bonus alla firma. **Stipendi in due rate** (1° febbraio e 30 giugno), ognuna metà per eccesso; chi è preso d'inverno paga solo quella di giugno.",
   "**Svincolo volontario**: subito stipendio × anni residui + penale del 10% dello stipendio per ogni anno residuo.",
   "**Blocco 12 mesi** per qualsiasi uscita.",
   "**Estero**: prezzo d'acquisto originale × quotazione attuale / stipendio dell'ultimo contratto (× 0,5 prima asta). Prestito nella realtà: o chiudi il contratto e incassi la quotazione attuale, o lo tieni (contano solo gli anni).",
   "**Prestiti tra squadre**: stipendio e tetto divisi in proporzione, anni al proprietario; durata fino al 30 giugno scelto.",
   "**Scambi oltre 10**: votazione nel gruppo, esito inserito dall'admin.",
   "**Luxury tax**: un solo controllo al 30 giugno. Ridistribuzione: 1 credito a testa a giri, l'avanzo alle più basse.",
-  "**30 giugno**: tutto insieme; se la cassa va sotto zero scattano gli svincoli forzati. Cassa negativa = mercato bloccato.",
+  "**30 giugno**: tutto insieme; se la cassa va sotto zero scattano gli svincoli forzati. Cassa negativa dopo la rata del 1° febbraio = mercato bloccato finché non rientra.",
   "**U21**: +30 a stagione cumulabili; presenza = inserito in formazione; svincolare un U21 non rimborsa il budget.",
   "**Risultati** da Leghe Fantacalcio; i soldi veri sono solo un promemoria.",
   "**Rinnovo**: lo fa l'allenatore, stipendio = quotazione attuale, costo = bonus alla firma. **Stadio**: lo potenzia l'admin."
