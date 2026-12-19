@@ -36,7 +36,7 @@ async function togliDaInviata(messageId: string) {
   }
 }
 
-export async function inviaPosta(a: string[], oggetto: string, testo: string): Promise<boolean> {
+export async function inviaPosta(a: string[], oggetto: string, testo: string, tieniCopia = false): Promise<boolean> {
   if (!postaAttiva() || !a.length) return false;
   const t = nodemailer.createTransport({ service: "gmail", auth: auth() });
   const info = await t.sendMail({
@@ -45,6 +45,6 @@ export async function inviaPosta(a: string[], oggetto: string, testo: string): P
     subject: oggetto,
     text: `${testo}\n\n— FantaBrucone · https://fantagestionale.vercel.app/mercato\n(Mail automatica del sito: non serve rispondere.)`,
   });
-  if (info.messageId) await togliDaInviata(info.messageId);
+  if (info.messageId && !tieniCopia) await togliDaInviata(info.messageId);
   return true;
 }
