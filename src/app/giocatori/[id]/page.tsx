@@ -107,6 +107,7 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
                 squadre={sq.map((x) => ({ id: x.id, nome: x.nome }))} proprietario={attivo.squadra_id} stagione={st.id} stagioneFine={attivo.stagione_fine}
                 puoDurata={!!attivo.note?.startsWith("asta del") && !attivo.note.includes("durata scelta") && attivo.stagione_inizio === st.id && Date.now() - new Date(attivo.creato_il).getTime() < 10 * 86400000}
                 anniAttuali={attivo.anni_residui} admin={prof?.ruolo === "admin"} fuoriSerieA={attivo.fuori_serie_a}
+                perConto={prof?.squadra_id !== attivo.squadra_id ? nomeSq[attivo.squadra_id]?.nome : undefined}
                 rimborsoEstero={Math.ceil((attivo.prezzo_acquisto * g.quotazione) / Math.max(1, attivo.stipendio) * (attivo.prima_asta ? 0.5 : 1))} />
             )}
             {!mio && prof?.squadra_id && !attivo.in_prestito_a && (
