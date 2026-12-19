@@ -7,7 +7,7 @@ export default function Accedi({ searchParams }: { searchParams: Promise<{ error
   return (
     <main className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 pb-24 pt-8">
       <h1 className="text-2xl font-bold">🔑 Accedi</h1>
-      <p className="text-sm text-slate-400">Niente password: scrivi la tua email e ti arriva un link per entrare. Resti collegato su questo dispositivo.</p>
+      <p className="text-sm text-slate-400">Niente password e niente link: scrivi l&apos;email che hai dato a Filippo e premi Entra. Resti collegato su questo telefono o computer.</p>
       <Suspense fallback={null}><Errore searchParams={searchParams} /></Suspense>
       <Modulo />
     </main>
