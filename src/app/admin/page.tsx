@@ -7,7 +7,8 @@ import { utenteCorrente } from "@/lib/sessione";
 import { clientAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import type { Movimento } from "@/lib/tipi";
-import { Correzione, EseguiScadenze, Storna } from "./Pannello";
+import { Asta, Correzione, EseguiScadenze, FineStagione, Storna } from "./Pannello";
+import { giocatori } from "@/lib/dati";
 
 export const metadata = { title: "Pannello admin" };
 
@@ -18,8 +19,10 @@ async function Contenuto() {
   const { profilo } = await utenteCorrente();
   if (profilo?.ruolo !== "admin") return <p className="text-sm text-slate-400">Pagina riservata all&apos;admin.</p>;
   const admin = clientAdmin();
-  const [sq, mov, reg, { data: scad }, utenti] = await Promise.all([
+  const [sq, gioc, liberi, mov, reg, { data: scad }, utenti] = await Promise.all([
     squadre(),
+    giocatori(),
+    leggi<{ giocatore_id: number }>("contratti", { eq: { stato: "attivo" } }),
     leggi<Movimento & { storno_di: number | null }>("movimenti", { order: [["creato_il", false]], limit: 40 }),
     leggi<Reg>("registro", { order: [["creato_il", false]], limit: 40 }),
     supabase.rpc("scadenze_calendario"),
@@ -29,6 +32,9 @@ async function Contenuto() {
   const email = Object.fromEntries((utenti.data?.users ?? []).map((u) => [u.id, u.email ?? ""]));
   const stornati = new Set(mov.filter((m) => m.storno_di).map((m) => m.storno_di));
   const sc = (scad ?? []) as Scad[];
+  const FINE = ["chiusura_30giu", "apertura_1lug"];
+  const presi = new Set(liberi.map((c) => c.giocatore_id));
+  const svincolati = gioc.filter((g) => !presi.has(g.id)).map((g) => ({ id: g.id, nome: g.nome, ruoli: g.ruoli, quotazione: g.quotazione, squadra_a: g.squadra_a }));
   const fmt = (d: string) => new Date(d).toLocaleString("it-IT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -42,8 +48,20 @@ async function Contenuto() {
             </li>
           ))}
         </ul>
-        <EseguiScadenze dovute={sc.filter((s) => s.dovuta && !s.eseguita).length} />
-        <p className="mt-2 text-xs text-slate-500">Il 30 giugno e il 1° luglio (fine stagione) si fanno dal pannello quando arriveranno.</p>
+        <EseguiScadenze dovute={sc.filter((s) => s.dovuta && !s.eseguita && !FINE.includes(s.chiave)).length} />
+        <p className="mt-2 text-xs text-slate-500">Tranche, rata del 1° febbraio e rate dei conguagli partono da sole ogni mattina. I due passi di fine stagione si fanno col pulsante qui sotto.</p>
+      </Scheda>
+
+      <Scheda titolo="🔨 Esito dell'asta">
+        <p className="mb-2 text-xs text-slate-400">Dopo ogni asta dal vivo: giocatore, squadra, prezzo e anni. Escono subito prezzo e bonus alla firma (10% dello stipendio); lo stipendio è la quotazione di oggi. Se la squadra ha la cassa negativa o supererebbe 55 anni l&apos;app blocca: si passa al secondo offerente.</p>
+        <Asta squadre={sq.map((s) => ({ id: s.id, nome: s.nome }))} giocatori={svincolati} />
+      </Scheda>
+
+      <Scheda titolo="🏁 Fine stagione">
+        <FineStagione
+          chiusura={sc.find((s) => s.chiave === "chiusura_30giu")}
+          apertura={sc.find((s) => s.chiave === "apertura_1lug")}
+        />
       </Scheda>
 
       <Scheda titolo="🗳️ Scambi in votazione"><p className="text-sm">L&apos;esito si registra nella pagina <Link href="/mercato" className="text-sky-300 underline">Mercato</Link>, sotto la proposta.</p></Scheda>
