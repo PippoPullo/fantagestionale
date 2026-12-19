@@ -8,6 +8,7 @@ type Props = {
   quotazione: number; bonus: number; costoSvincolo: number; scadenza: string;
   squadre?: { id: number; nome: string }[]; proprietario?: number; stagione?: number; stagioneFine?: number;
   puoDurata?: boolean; anniAttuali?: number; admin?: boolean; fuoriSerieA?: boolean; rimborsoEstero?: number;
+  perConto?: string;   // l'admin agisce sul giocatore di un'altra squadra
 };
 
 function Extra(p: Props) {
@@ -96,7 +97,11 @@ export default function AzioniContratto(p: Props) {
   const btn = "rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50";
   return (
     <div className="space-y-3 rounded-xl border border-slate-700 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Le tue azioni</p>
+      {p.perConto ? (
+        <p className="rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-200">🛠️ Vedi questi pulsanti perché sei <b>admin</b>: agiresti per conto di <b>{p.perConto}</b>. Gli altri allenatori qui non vedono niente, e il database rifiuta comunque operazioni sulle squadre altrui.</p>
+      ) : (
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Le tue azioni</p>
+      )}
       {puoRinnovare ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>Rinnova per</span>
