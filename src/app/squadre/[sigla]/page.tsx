@@ -99,6 +99,8 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
         <p className="mt-2 text-xs text-slate-400">Non pesano sugli stipendi. Alla 6ª presenza in formazione passano in prima squadra (contratto entro il 30 giugno).</p>
       </Scheda>
 
+      <Link href="/simulatore" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">🧮 Cosa succede se… prova svincoli, cessioni e acquisti</Link>
+
       <Scheda titolo="📈 Andamento della cassa">
         <GraficoCassa punti={andamento.map((p) => ({ giorno: p.giorno, cassa: p.cassa }))} />
       </Scheda>
