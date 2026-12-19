@@ -321,6 +321,79 @@ const ROMPIPALLONE = [
   "Fra le tante squadre della lega, {s} è sicuramente una di quelle.",
 ];
 
+// ---------------------------------------------------------------- CRONACA DAL CAMPO (formazioni di Leghe)
+// Segnaposto in più: {marc} marcatori, {mvp} {mvpfv} il migliore, {flop} {flopv} il peggiore, {esp} espulsi,
+// {rig} rigori sbagliati, {aut} autogol, {par} rigori parati, {sub} chi è entrato dalla panchina, {n} quanti.
+const C_MARC_V = [
+  "In campo per {v} vanno a segno {marc}.",
+  "Per {v} timbrano il cartellino {marc}.",
+  "{marc}: sono loro a firmare la serata di {v}.",
+  "I gol di {v} portano la firma di {marc}.",
+  "{pv} {pv:ringrazia/ringraziano} {marc}, che la buttano dentro quando serve.",
+];
+const C_MARC_P = [
+  "A {p} non bastano i gol di {marc}.",
+  "Per {p} segna{n1:/no} {marc}, ma è solo un'illusione.",
+  "{marc} ci prova{n1:/no} per {p}, ma il resto della squadra è rimasto negli spogliatoi.",
+];
+const C_MARC_PARI = [
+  "Gol di {marc}, e alla fine nessuno ha ragione.",
+  "Segnano {marc}: tutto bello, tutto inutile.",
+];
+const C_MVP = [
+  "Il migliore è {mvp}, che chiude con {mvpfv} di fantavoto.",
+  "{mvp} ({mvpfv}) si prende la copertina.",
+  "Uomo partita: {mvp}, {mvpfv} e applausi.",
+  "{mvp} gioca un'altra partita rispetto a tutti: {mvpfv} di fantavoto.",
+  "Da incorniciare la serata di {mvp}: {mvpfv}.",
+];
+const C_FLOP = [
+  "Serata da dimenticare per {flop}: {flopv} in pagella.",
+  "{flop} non pervenuto ({flopv}): a fine gara si cerca ancora il suo nome sul tabellino.",
+  "Il peggiore? {flop}, {flopv}. Qualcuno lo avvisi che si giocava.",
+  "{flop} chiude con {flopv}: le voci di un trasferimento in Promozione si fanno insistenti.",
+];
+const C_ESP = [
+  "{esp} si fa cacciare: rosso e malus, complimenti.",
+  "Espulso {esp}: la panchina ringrazia per la compagnia.",
+];
+const C_RIG = [
+  "{rig} sbaglia dal dischetto: un rigore che pesa come un mattone.",
+  "Rigore sbagliato da {rig}: il pallone sta ancora salendo.",
+];
+const C_AUT = [
+  "Autogol di {aut}: un regalo che nessuno aveva chiesto.",
+  "{aut} la mette nella porta sbagliata. Succede, ma non dovrebbe.",
+];
+const C_PAR = [
+  "{par} para un rigore e diventa santo per un giorno.",
+  "Rigore parato da {par}: il bonus più bello che ci sia.",
+];
+const C_SUB = [
+  "Dalla panchina entra{n1:/no} {sub}: la formazione titolare era più un'idea che una realtà.",
+  "{n} titolari senza voto: dentro {sub}, la panchina lunga serve a questo.",
+];
+
+export type GiocCronaca = { nome: string; v: number | null; fv: number | null; ev: string[]; gioca: boolean; panchina: boolean };
+
+function fattiSquadra(l: GiocCronaca[] | undefined) {
+  if (!l) return null;
+  const in_campo = l.filter((x) => x.gioca && x.v !== null);
+  const conta = (x: GiocCronaca, e: string) => x.ev.filter((y) => y === e).length;
+  const elenco = (e: string[]) => in_campo.map((x) => ({ x, n: e.reduce((t, k) => t + conta(x, k), 0) })).filter((y) => y.n > 0)
+    .map((y) => (y.n > 1 ? `${y.x.nome} (${y.n})` : y.x.nome));
+  const lista = (a: string[]) => (a.length <= 1 ? a.join("") : `${a.slice(0, -1).join(", ")} e ${a[a.length - 1]}`);
+  const marc = elenco(["Gol segnato", "Rigore segnato"]);
+  const mvp = in_campo.find((x) => x.ev.includes("Player of the match")) ?? [...in_campo].sort((a, b) => (b.fv ?? 0) - (a.fv ?? 0))[0];
+  const flop = [...in_campo].sort((a, b) => (a.v ?? 10) - (b.v ?? 10))[0];
+  const sub = l.filter((x) => x.panchina && x.gioca && x.v !== null).map((x) => x.nome);
+  return {
+    marc: lista(marc), nMarc: marc.length, mvp, flop,
+    esp: lista(elenco(["Espulsione"])), rig: lista(elenco(["Rigore sbagliato"])), aut: lista(elenco(["Autogol"])),
+    par: lista(elenco(["Rigore parato"])), sub: lista(sub), nSub: sub.length,
+  };
+}
+
 // ---------------------------------------------------------------- dati in ingresso
 export type SquadraG = { id: number; nome: string; presidente: string };
 export type PartitaG = { giornata: number; casa_id: number; ospite_id: number; punti_casa: number | null; punti_ospite: number | null };
@@ -377,11 +450,38 @@ export function giornateGiocate(partite: PartitaG[]): number[] {
 }
 
 export function generaGiornale(squadre: SquadraG[], partite: PartitaG[], giornata: number, stagione: number,
-                               giocatori: GiocatoreG[] = [], ufficiale: string[] = []): Giornale {
+                               giocatori: GiocatoreG[] = [], ufficiale: string[] = [],
+                               cronache: Record<number, GiocCronaca[]> = {}): Giornale {
   const R = rng(stagione, giornata);
   // nella stessa edizione un testo non si ripete finché ce ne sono altri liberi
   const usati = new Set<string>();
   const nuovo = (l: string[]) => { const liberi = l.filter((x) => !usati.has(x)); const x = R.scegli(liberi.length ? liberi : l); usati.add(x); return x; };
+  // racconto dal campo: 2-4 fatti veri presi dalle formazioni di Leghe (se caricate)
+  type Fatti = ReturnType<typeof fattiSquadra>;
+  const cronaca = (a: Fatti, b: Fatti, kw: Kw, pl: Record<string, boolean>, esito: "vince" | "pari"): string => {
+    if (!a || !b) return "";
+    const frasi: string[] = [];
+    const k = (f: NonNullable<Fatti>, extra: Kw = {}) => ({ ...kw, marc: f.marc, n1: f.nMarc, sub: f.sub, n: f.nSub, esp: f.esp, rig: f.rig, aut: f.aut, par: f.par, ...extra });
+    const plN = (n: number) => ({ ...pl, n1: n > 1 });
+    if (esito === "vince") {
+      if (a.marc) frasi.push(fmt(nuovo(C_MARC_V), k(a), plN(a.nMarc)));
+      if (b.marc && R.random() < 0.6) frasi.push(fmt(nuovo(C_MARC_P), k(b), plN(b.nMarc)));
+    } else if (a.marc || b.marc) {
+      frasi.push(fmt(nuovo(C_MARC_PARI), { ...kw, marc: [a.marc, b.marc].filter(Boolean).join(" e ") }));
+    }
+    if (a.mvp) frasi.push(fmt(nuovo(C_MVP), { ...kw, mvp: a.mvp.nome, mvpfv: num(a.mvp.fv ?? 0) }, pl));
+    const peggiore = b.flop && (!a.flop || (b.flop.v ?? 10) <= (a.flop.v ?? 10)) ? b.flop : a.flop;
+    if (peggiore && (peggiore.v ?? 10) <= 5 && R.random() < 0.7) frasi.push(fmt(nuovo(C_FLOP), { ...kw, flop: peggiore.nome, flopv: num(peggiore.v ?? 0) }, pl));
+    for (const f of [a, b]) {
+      if (f.esp) frasi.push(fmt(nuovo(C_ESP), k(f)));
+      if (f.rig) frasi.push(fmt(nuovo(C_RIG), k(f)));
+      if (f.aut) frasi.push(fmt(nuovo(C_AUT), k(f)));
+      if (f.par) frasi.push(fmt(nuovo(C_PAR), k(f)));
+    }
+    const perPanchina = [a, b].find((f) => f.nSub >= 2);
+    if (perPanchina && R.random() < 0.5) frasi.push(fmt(nuovo(C_SUB), k(perPanchina), plN(perPanchina.nSub)));
+    return " " + frasi.slice(0, 4).join(" ");
+  };
   const tmap = new Map(squadre.map((s) => [s.id, s]));
   const pres = (s: SquadraG) => s.presidente || "il presidente";
   const r = righe(partite);
@@ -415,12 +515,14 @@ export function generaGiornale(squadre: SquadraG[], partite: PartitaG[], giornat
       titolo = fmt(nuovo(pool), kw, pl);
       testo = fmt(nuovo(diff >= 2 ? CRONACA_NETTA : CRONACA_MISURA), kw, pl);
       if (riv) testo = fmt(nuovo(RIV[riv.tipo].vince), kw, pl) + " " + testo;
+      testo += cronaca(fattiSquadra(cronache[v.id]), fattiSquadra(cronache[pr.id]), kw, pl, "vince");
     } else {
       const kw: Kw = { a: ta.nome, b: tb.nome, pa: pres(ta), pb: pres(tb), ga, gb, sa: num(sa), sb: num(sb), rivalita: riv?.nome ?? "" };
       const pl = { pa: plurale(ta), pb: plurale(tb) };
       titolo = fmt(nuovo(ga === 0 ? TITOLI_ZERO : ga >= 3 ? TITOLI_SPETTACOLO : TITOLI_PARI), kw, pl);
       testo = fmt(nuovo(CRONACA_PARI), kw, pl);
       if (riv) testo = fmt(nuovo(RIV[riv.tipo].pari), kw, pl) + " " + testo;
+      testo += cronaca(fattiSquadra(cronache[ta.id]), fattiSquadra(cronache[tb.id]), { ...kw, v: ta.nome, p: tb.nome, pv: kw.pa, pp: kw.pb }, { pv: pl.pa, pp: pl.pb }, "pari");
     }
     articoli.push({ titolo, testo, peso, etichetta: riv ? `⚔️ ${riv.nome.toUpperCase()}` : null, risultato: `${ta.nome} ${ga}-${gb} ${tb.nome} (${num(sa)} - ${num(sb)})` });
   }
