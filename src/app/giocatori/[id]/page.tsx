@@ -103,7 +103,11 @@ async function Scheda_({ params }: { params: Promise<{ id: string }> }) {
               <AzioniContratto contrattoId={attivo.id} nome={g.nome} anniResidui={attivo.anni_residui} giaRinnovato={!!attivo.rinnovo_anni}
                 inPrestito={!!attivo.in_prestito_a} quotazione={g.quotazione} bonus={bonusFirma(g.quotazione)}
                 costoSvincolo={attivo.invernale ? attivo.stipendio * attivo.anni_residui : costoSvincolo(attivo.stipendio, attivo.anni_residui, st.id)}
-                scadenza={`30/6/${attivo.stagione_fine + 1}`} />
+                scadenza={`30/6/${attivo.stagione_fine + 1}`}
+                squadre={sq.map((x) => ({ id: x.id, nome: x.nome }))} proprietario={attivo.squadra_id} stagione={st.id} stagioneFine={attivo.stagione_fine}
+                puoDurata={!!attivo.note?.startsWith("asta del") && !attivo.note.includes("durata scelta") && attivo.stagione_inizio === st.id && Date.now() - new Date(attivo.creato_il).getTime() < 10 * 86400000}
+                anniAttuali={attivo.anni_residui} admin={prof?.ruolo === "admin"} fuoriSerieA={attivo.fuori_serie_a}
+                rimborsoEstero={Math.ceil((attivo.prezzo_acquisto * g.quotazione) / Math.max(1, attivo.stipendio) * (attivo.prima_asta ? 0.5 : 1))} />
             )}
             {!mio && prof?.squadra_id && !attivo.in_prestito_a && (
               <Link href={`/mercato?chiedi=${attivo.id}`} className="inline-block rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-slate-950">🔁 Proponi uno scambio per {g.nome}</Link>
