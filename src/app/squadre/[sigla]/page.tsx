@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Caricamento, Numero, Pagina, Ruolo, Scheda } from "@/components/ui";
 import { luxuryTax, ordineRuolo, STADI } from "@/lib/calcoli";
-import { cassaGiorno, classifica, contratti, giocatori, movimenti, regole, squadre, stagioneAttiva, under21 } from "@/lib/dati";
+import { cassaGiorno, classifica, contratti, giocatori, movimenti, regole, squadre, stagioneAttiva } from "@/lib/dati";
 import GraficoCassa from "@/components/GraficoCassa";
+import AzioniU21 from "@/components/AzioniU21";
+import { utenteCorrente } from "@/lib/sessione";
+import { leggi } from "@/lib/db";
+import type { Under21 } from "@/lib/tipi";
 
 async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
   const { sigla } = await params;
@@ -14,8 +18,12 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
   const [rg, st, cl, propri, inPrestito, mov, u21, gioc, andamento] = await Promise.all([
     regole(), stagioneAttiva(), classifica(), contratti(s.id),
     contratti().then((c) => c.filter((x) => x.in_prestito_a === s.id)),
-    movimenti(s.id), under21(s.id), giocatori(), cassaGiorno(s.id),
+    movimenti(s.id), leggi<Under21>("under21", { eq: { squadra_id: s.id } }).then((l) => l.filter((x) => x.stato !== "svincolato")), giocatori(), cassaGiorno(s.id),
   ]);
+  const { profilo } = await utenteCorrente();
+  const admin = profilo?.ruolo === "admin";
+  const miaSq = admin || profilo?.squadra_id === s.id;
+  const conContratto = new Set(propri.map((c) => c.giocatore_id));
   const nomeSq = Object.fromEntries(tutte.map((t) => [t.id, t.nome]));
   const nomeG = Object.fromEntries(gioc.map((g) => [g.id, g]));
   const pos = cl.findIndex((r) => r.squadra_id === s.id) + 1;
@@ -88,9 +96,12 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
         {u21.length === 0 ? <p className="text-sm text-slate-400">Nessun Under 21.</p> : (
           <ul className="divide-y divide-slate-800 text-sm">
             {u21.map((u) => (
-              <li key={u.id} className="flex items-center justify-between py-1.5">
+              <li key={u.id} className="flex flex-wrap items-center justify-between gap-1 py-1.5">
                 <Link href={`/giocatori/${u.giocatore_id}`}><Ruolo ruoli={nomeG[u.giocatore_id]?.ruoli ?? ""} /> {nomeG[u.giocatore_id]?.nome}</Link>
-                <span className={`tabular-nums ${u.presenze >= 5 ? "text-amber-300" : "text-slate-400"}`}>{u.presenze} presenze</span>
+                <span className={`tabular-nums ${u.stato === "promosso" ? "text-emerald-400" : u.presenze >= 5 ? "text-amber-300" : "text-slate-400"}`}>
+                  {u.stato === "promosso" ? (conContratto.has(u.giocatore_id) ? "promosso · sotto contratto" : "promosso: contratto entro il 30/6") : `${u.presenze} presenze`}
+                </span>
+                {(miaSq || admin) && <AzioniU21 id={u.id} stato={u.stato} mio={miaSq} admin={admin} contratto={conContratto.has(u.giocatore_id)} quotazione={nomeG[u.giocatore_id]?.quotazione ?? 0} />}
               </li>
             ))}
           </ul>
