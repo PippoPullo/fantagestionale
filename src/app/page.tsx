@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Caricamento, LinkSquadra, Pagina, Scheda } from "@/components/ui";
 import { gol, luxuryTax } from "@/lib/calcoli";
 import { classifica, partite, regole, squadre, stagioneAttiva } from "@/lib/dati";
-import Gazzetta from "@/components/Gazzetta";
 
 async function Contenuto() {
   const [cl, pt, sq, rg, st] = await Promise.all([classifica(), partite(), squadre(), regole(), stagioneAttiva()]);
@@ -28,8 +27,6 @@ async function Contenuto() {
 
   return (
     <>
-      <Gazzetta compatta />
-
       <Scheda titolo="🏆 Classifica" azione={<span className="text-xs text-slate-400">{ultima} giornate giocate</span>}>
         <div className="-mx-1 overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
