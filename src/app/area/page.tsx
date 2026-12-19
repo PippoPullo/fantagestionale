@@ -84,7 +84,7 @@ async function PannelloInviti() {
   const righe = (inv ?? []).map((i) => ({ email: i.email, nome: i.nome, squadra: nome[i.squadra_id] ?? "", entrato: dentro.has(i.email.toLowerCase()) }));
   return (
     <Scheda titolo="✉️ Inviti (solo admin)">
-      <p className="mb-2 text-xs text-slate-400">&quot;Prepara mail&quot; crea il link personale (vale 24 ore) e apre la tua app di posta con la mail già scritta: controlli e premi Invia.</p>
+      <p className="mb-2 text-xs text-slate-400">&quot;Prepara mail&quot; crea il link personale (vale 24 ore) e apre la tua app di posta con la mail già scritta: controlli e premi Invia.quot;Manda il link&quot;Prepara mail&quot; crea il link personale (vale 24 ore) e apre la tua app di posta con la mail già scritta: controlli e premi Invia.quot; (tocca due volte per confermare) spedisce dalla tua Gmail il link personale per rientrare (vale 24 ore). Gli allenatori possono anche entrare da soli scrivendo la loro email in Accedi.</p>
       <Inviti righe={righe} />
     </Scheda>
   );
