@@ -23,12 +23,14 @@ function Descrizione({ o, nome }: { o: Operazione; nome: Record<number, string> 
         <p><b>{nome[o.da_squadra_id ?? 0]}</b> → <b>{nome[o.a_squadra_id ?? 0]}</b></p>
         <p className="text-slate-300">Dà: {elenco(d.giocatori_da)}{cong > 0 ? ` + ${cong} crediti` : ""}</p>
         <p className="text-slate-300">Chiede: {elenco(d.giocatori_a)}{cong < 0 ? ` + ${-cong} crediti` : ""}</p>
-        <p className="text-xs text-slate-500">Differenza di valore {String(d.differenza ?? "–")}{d.nota ? ` · “${String(d.nota)}”` : ""}</p>
+        <p className="text-xs text-slate-500">Differenza di valore {String(d.differenza ?? "–")}{cong !== 0 && Number(d.rate ?? 1) > 1 ? ` · conguaglio in ${String(d.rate)} rate` : ""}{d.nota ? ` · “${String(d.nota)}”` : ""}</p>
       </div>
     );
   }
   if (o.tipo === "rinnovo") return <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> rinnova {String(d.giocatore)}: {String(d.anni)} anni a {String(d.stipendio)} (bonus {String(d.bonus)})</p>;
   if (o.tipo === "svincolo") return <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> svincola {String(d.giocatore)} (paga {String(d.costo)})</p>;
+  if (o.tipo === "acquisto") return <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> compra all&apos;asta {String(d.giocatore)} a {String(d.prezzo)} ({String(d.anni)} anni, stipendio {String(d.stipendio)})</p>;
+  if (o.tipo === "u21") return <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> prende all&apos;asta U21 {String(d.giocatore)} a {String(d.prezzo)}</p>;
   return <p className="text-sm">{o.tipo}</p>;
 }
 
@@ -69,7 +71,7 @@ async function Contenuto({ searchParams }: { searchParams: Promise<{ chiedi?: st
         ) : (
           <p className="text-sm text-slate-400">Per proporre scambi devi <Link href="/accedi" className="text-sky-300 underline">entrare</Link> come allenatore.</p>
         )}
-        <p className="mt-3 text-xs text-slate-500">Finestra scambi: 1° settembre – 1° marzo. Valido da solo se la differenza di valore (quotazioni attuali + conguaglio) è al massimo 10; oltre, decide la maggioranza degli altri. Rinnovi e svincoli si fanno dalla scheda del giocatore.</p>
+        <p className="mt-3 text-xs text-slate-500">Valido da solo se la differenza di valore (quotazioni attuali + conguaglio) è al massimo 10; oltre, decide la maggioranza degli altri. Il conguaglio si può pagare in 2, 4 o 6 rate alle date delle tranche. Bloccati: chi ha la cassa negativa non può ricevere giocatori, e nessuno può superare 55 anni di contratto. Rinnovi e svincoli si fanno dalla scheda del giocatore.</p>
       </Scheda>
 
       <Scheda titolo="🗂️ Storico">

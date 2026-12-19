@@ -15,6 +15,7 @@ export default function ProponiScambio({ mia, squadre, contratti, chiedi }: { mi
   const [suoi, setSuoi] = useState<number[]>(iniziale ? [iniziale.id] : []);
   const [cong, setCong] = useState(0);
   const [nota, setNota] = useState("");
+  const [rate, setRate] = useState(1);
   const [ant, setAnt] = useState<Anteprima | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [fatto, setFatto] = useState<string | null>(null);
@@ -36,10 +37,10 @@ export default function ProponiScambio({ mia, squadre, contratti, chiedi }: { mi
 
   async function invia() {
     setAttesa(true);
-    const r = await chiama("proponi_scambio", { p_a_squadra: altra, p_miei: miei, p_suoi: suoi, p_conguaglio: cong, p_nota: nota });
+    const r = await chiama("proponi_scambio", { p_a_squadra: altra, p_miei: miei, p_suoi: suoi, p_conguaglio: cong, p_nota: nota, p_rate: cong === 0 ? 1 : rate });
     setAttesa(false);
     if (!r.ok) { setErr(r.errore); return; }
-    setFatto("Proposta inviata: la vede l'altra squadra in Mercato."); setMiei([]); setSuoi([]); setCong(0); setNota("");
+    setFatto("Proposta inviata: la vede l'altra squadra in Mercato."); setMiei([]); setSuoi([]); setCong(0); setNota(""); setRate(1);
     router.refresh();
   }
 
@@ -74,6 +75,22 @@ export default function ProponiScambio({ mia, squadre, contratti, chiedi }: { mi
         <input type="number" value={cong} onChange={(e) => setCong(parseInt(e.target.value || "0", 10))} className="w-24 rounded-lg bg-slate-800 px-2 py-1.5 tabular-nums" />
         <span className="text-xs text-slate-500">positivo = lo paghi tu, negativo = lo ricevi</span>
       </label>
+      {cong !== 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Pagamento
+          <select value={rate} onChange={(e) => setRate(+e.target.value)} className="rounded-lg bg-slate-800 px-2 py-1.5">
+            <option value={1}>tutto subito</option>
+            <option value={2}>in 2 rate</option>
+            <option value={4}>in 4 rate</option>
+            <option value={6}>in 6 rate</option>
+          </select>
+          {rate > 1 && (
+            <span className="text-xs text-slate-500">
+              1ª rata subito ({Math.floor(Math.abs(cong) / rate) + (Math.abs(cong) % rate)}), poi {rate - 1} da {Math.floor(Math.abs(cong) / rate)} alle prossime tranche (1/10, 1/1, 1/4, 30/6)
+            </span>
+          )}
+        </label>
+      )}
       <input value={nota} onChange={(e) => setNota(e.target.value)} placeholder="nota per l'altra squadra (facoltativa)" className="w-full rounded-lg bg-slate-800 px-3 py-2 text-sm" />
       {ant && (
         <p className={`rounded-lg px-3 py-2 text-sm ${ant.automatico ? "bg-emerald-950 text-emerald-300" : "bg-amber-950 text-amber-300"}`}>
