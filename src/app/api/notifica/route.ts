@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const { op } = (await req.json().catch(() => ({}))) as { op?: number };
   if (!op) return NextResponse.json({ ok: false }, { status: 400 });
   const { data: o } = await admin.from("operazioni").select("*").eq("id", op).maybeSingle();
-  if (!o || o.tipo !== "scambio") return NextResponse.json({ ok: true, inviata: false });
+  if (!o || (o.tipo !== "scambio" && o.tipo !== "prestito")) return NextResponse.json({ ok: true, inviata: false });
 
   // una volta sola per operazione + stato
   const { error: doppio } = await admin.from("notifiche_inviate").insert({ operazione_id: op, stato: o.stato });
@@ -32,14 +32,18 @@ export async function POST(req: Request) {
   const lista = (x: unknown) => (Array.isArray(x) && x.length ? (x as string[]).join(", ") : "nessun giocatore");
   const cong = Number(d.conguaglio ?? 0), rate = Number(d.rate ?? 1);
   const crediti = cong ? `\nConguaglio: ${Math.abs(cong)} crediti pagati da ${cong > 0 ? nome[o.da_squadra_id] : nome[o.a_squadra_id]}${rate > 1 ? ` in ${rate} rate` : ""}.` : "";
-  const riepilogo = `${nome[o.da_squadra_id]} dà: ${lista(d.giocatori_da)}\n${nome[o.a_squadra_id]} dà: ${lista(d.giocatori_a)}${crediti}`;
+  const prestito = o.tipo === "prestito";
+  const riepilogo = prestito
+    ? `${nome[o.da_squadra_id]} presta ${String(d.giocatore)} a ${nome[o.a_squadra_id]} fino al 30/6/${Number(d.fino) + 1}, con il ${String(d.percentuale)}% dello stipendio a carico di chi lo riceve${d.riscatto !== null && d.riscatto !== undefined ? ` e obbligo di riscatto a ${String(d.riscatto)}` : ""}.`
+    : `${nome[o.da_squadra_id]} dà: ${lista(d.giocatori_da)}\n${nome[o.a_squadra_id]} dà: ${lista(d.giocatori_a)}${crediti}`;
+  const cosa = prestito ? "prestito" : "scambio";
 
   let a: string[] = [], oggetto = "", testo = "";
   switch (o.stato) {
     case "proposta":
       a = di([o.a_squadra_id]);
-      oggetto = `🔁 Proposta di scambio da ${nome[o.da_squadra_id]}`;
-      testo = `${nome[o.da_squadra_id]} ti propone uno scambio:\n\n${riepilogo}${d.nota ? `\n\nNota: “${String(d.nota)}”` : ""}\n\nPuoi accettare o rifiutare nella pagina Mercato.`;
+      oggetto = `🔁 Proposta di ${cosa} da ${nome[o.da_squadra_id]}`;
+      testo = `${nome[o.da_squadra_id]} ti propone un ${cosa}:\n\n${riepilogo}${d.nota ? `\n\nNota: “${String(d.nota)}”` : ""}\n\nPuoi accettare o rifiutare nella pagina Mercato.`;
       break;
     case "in_votazione":
       a = [...new Set([...(inv ?? []).filter((i) => ![o.da_squadra_id, o.a_squadra_id].includes(i.squadra_id) || i.ruolo === "admin").map((i) => i.email as string)])];
@@ -48,17 +52,17 @@ export async function POST(req: Request) {
       break;
     case "eseguita":
       a = di([o.da_squadra_id, o.a_squadra_id]);
-      oggetto = `✅ Scambio fatto: ${nome[o.da_squadra_id]} – ${nome[o.a_squadra_id]}`;
-      testo = `Lo scambio è stato eseguito:\n\n${riepilogo}`;
+      oggetto = `✅ ${prestito ? "Prestito" : "Scambio"} fatto: ${nome[o.da_squadra_id]} – ${nome[o.a_squadra_id]}`;
+      testo = `${prestito ? "Il prestito è attivo" : "Lo scambio è stato eseguito"}:\n\n${riepilogo}`;
       break;
     case "rifiutata":
       a = di([o.da_squadra_id]);
-      oggetto = `❌ Scambio rifiutato da ${nome[o.a_squadra_id]}`;
+      oggetto = `❌ ${prestito ? "Prestito" : "Scambio"} rifiutato da ${nome[o.a_squadra_id]}`;
       testo = `${d.esito === "respinto" ? "Il voto ha respinto lo scambio" : `${nome[o.a_squadra_id]} ha rifiutato la proposta`}:\n\n${riepilogo}`;
       break;
     case "ritirata":
       a = di([o.a_squadra_id]);
-      oggetto = `↩️ ${nome[o.da_squadra_id]} ha ritirato la proposta di scambio`;
+      oggetto = `↩️ ${nome[o.da_squadra_id]} ha ritirato la proposta di ${cosa}`;
       testo = `La proposta è stata ritirata:\n\n${riepilogo}`;
       break;
   }
