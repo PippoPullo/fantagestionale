@@ -160,7 +160,7 @@ export function ProvaPosta({ attiva }: { attiva: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <div className="text-sm">
-      <p className={attiva ? "text-emerald-400" : "text-amber-300"}>{attiva ? "✓ Notifiche attive: le mail partono da sole a ogni proposta, risposta e votazione." : "Notifiche spente: mancano POSTA_UTENTE e POSTA_PASSWORD su Vercel."}</p>
+      <p className={attiva ? "text-emerald-400" : "text-amber-300"}>{attiva ? "✓ Notifiche attive: partono dalla tua Gmail a ogni proposta, risposta e votazione, e la copia va subito nel Cestino." : "Notifiche spente: mancano POSTA_UTENTE e POSTA_PASSWORD su Vercel (la tua Gmail e la sua password per le app)."}</p>
       {attiva && (
         <button onClick={async () => {
           setMsg("invio…");
