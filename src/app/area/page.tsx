@@ -50,7 +50,7 @@ async function Contenuto() {
           <li><b>Android</b> (Chrome): menu ⋮ → <i>Aggiungi a schermata Home</i>.</li>
           <li><b>PC</b>: aggiungilo ai preferiti.</li>
         </ul>
-        <p className="mt-2 text-xs text-slate-400">Fallo dallo stesso browser con cui hai aperto il link della mail: resti collegato e non devi più rifare l&apos;accesso.</p>
+        <p className="mt-2 text-xs text-slate-400">Su iPhone l&apos;icona ha un accesso separato da Safari: la prima volta aprila, vai in Area → Accedi, scrivi la tua email e premi Entra. Da lì resti collegato.</p>
       </Scheda>
       <Link href="/simulatore" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">🧮 Cosa succede se… (simulatore)</Link>
       <Link href="/regolamento" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">📖 Regolamento</Link>
