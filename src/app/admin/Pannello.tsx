@@ -172,3 +172,59 @@ export function ProvaPosta({ attiva }: { attiva: boolean }) {
     </div>
   );
 }
+
+export function Stadio({ squadre, costi }: { squadre: { id: number; nome: string; livello: string }[]; costi: Record<string, number> }) {
+  const router = useRouter();
+  const LIV = ["Nessuno", "Piccolo", "Medio", "Grande"];
+  const [sq, setSq] = useState(squadre[0]?.id ?? 0);
+  const att = squadre.find((x) => x.id === sq)?.livello ?? "Nessuno";
+  const possibili = LIV.slice(LIV.indexOf(att) + 1);
+  const [liv, setLiv] = useState(possibili[0] ?? "");
+  const [conf, setConf] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const costo = (costi[liv] ?? 0) - (costi[att] ?? 0);
+  return (
+    <div className="space-y-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={sq} onChange={(e) => { setSq(+e.target.value); setConf(false); const a = squadre.find((x) => x.id === +e.target.value)?.livello ?? "Nessuno"; setLiv(LIV[LIV.indexOf(a) + 1] ?? ""); }} className="flex-1 rounded-lg bg-slate-800 px-2 py-2">
+          {squadre.map((s) => <option key={s.id} value={s.id}>{s.nome} ({s.livello})</option>)}
+        </select>
+        {possibili.length ? (
+          <select value={liv} onChange={(e) => { setLiv(e.target.value); setConf(false); }} className="rounded-lg bg-slate-800 px-2 py-2">{possibili.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+        ) : <span className="text-xs text-slate-400">già al massimo</span>}
+      </div>
+      {possibili.length > 0 && (
+        <button onClick={async () => {
+          if (!conf) { setConf(true); return; }
+          const r = await chiama("admin_stadio", { p_squadra: sq, p_livello: liv });
+          setConf(false); setMsg(r.ok ? "Stadio potenziato ✓" : r.errore); router.refresh();
+        }} className={`rounded-lg px-3 py-2 font-semibold ${conf ? "bg-amber-400 text-slate-950" : "bg-sky-500 text-slate-950"}`}>{conf ? `Confermi? Paga ${costo}` : `Porta a ${liv} (costa ${costo})`}</button>
+      )}
+      {msg && <p className="text-xs text-amber-300">{msg}</p>}
+    </div>
+  );
+}
+
+export function Penalita({ squadre }: { squadre: { id: number; nome: string }[] }) {
+  const router = useRouter();
+  const [sq, setSq] = useState(squadre[0]?.id ?? 0);
+  const [punti, setPunti] = useState(1);
+  const [motivo, setMotivo] = useState("");
+  const [conf, setConf] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <div className="space-y-2 text-sm">
+      <div className="flex flex-wrap gap-2">
+        <select value={sq} onChange={(e) => { setSq(+e.target.value); setConf(false); }} className="flex-1 rounded-lg bg-slate-800 px-2 py-2">{squadre.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select>
+        <input type="number" value={punti} onChange={(e) => { setPunti(parseInt(e.target.value || "0", 10)); setConf(false); }} className="w-20 rounded-lg bg-slate-800 px-2 py-2 tabular-nums" />
+      </div>
+      <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="motivo (es. quota pagata in ritardo, decisione dei partecipanti)" className="w-full rounded-lg bg-slate-800 px-3 py-2" />
+      <button onClick={async () => {
+        if (!conf) { setConf(true); return; }
+        const r = await chiama("admin_penalita", { p_squadra: sq, p_punti: punti, p_motivo: motivo });
+        setConf(false); setMsg(r.ok ? "Registrata ✓" : r.errore); if (r.ok) { setMotivo(""); router.refresh(); }
+      }} className={`rounded-lg px-3 py-2 font-semibold ${conf ? "bg-amber-400 text-slate-950" : "bg-sky-500 text-slate-950"}`}>{conf ? `Confermi ${punti} punti?` : "Registra"}</button>
+      {msg && <span className="ml-2 text-xs text-amber-300">{msg}</span>}
+    </div>
+  );
+}

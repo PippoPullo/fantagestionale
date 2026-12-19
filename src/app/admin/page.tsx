@@ -7,7 +7,8 @@ import { utenteCorrente } from "@/lib/sessione";
 import { clientAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import type { Movimento } from "@/lib/tipi";
-import { Asta, Correzione, EseguiScadenze, FineStagione, ProvaPosta, Storna } from "./Pannello";
+import { Asta, Correzione, EseguiScadenze, FineStagione, Penalita, ProvaPosta, Stadio, Storna } from "./Pannello";
+import { regole } from "@/lib/dati";
 import { postaAttiva } from "@/lib/posta";
 import { giocatori } from "@/lib/dati";
 
@@ -20,7 +21,8 @@ async function Contenuto() {
   const { profilo } = await utenteCorrente();
   if (profilo?.ruolo !== "admin") return <p className="text-sm text-slate-400">Pagina riservata all&apos;admin.</p>;
   const admin = clientAdmin();
-  const [sq, gioc, liberi, mov, reg, { data: scad }, utenti] = await Promise.all([
+  const [rg, sq, gioc, liberi, mov, reg, { data: scad }, utenti] = await Promise.all([
+    regole(),
     squadre(),
     giocatori(),
     leggi<{ giocatore_id: number }>("contratti", { eq: { stato: "attivo" } }),
@@ -66,6 +68,16 @@ async function Contenuto() {
       </Scheda>
 
       <Scheda titolo="🗳️ Scambi in votazione"><p className="text-sm">L&apos;esito si registra nella pagina <Link href="/mercato" className="text-sky-300 underline">Mercato</Link>, sotto la proposta.</p></Scheda>
+
+      <Scheda titolo="🏟️ Potenziamento stadio">
+        <p className="mb-2 text-xs text-slate-400">Deciso fuori dall&apos;app: si sale di livello pagando la differenza tra i costi (art. S2.3).</p>
+        <Stadio squadre={sq.map((s) => ({ id: s.id, nome: s.nome, livello: s.stadio_livello }))} costi={{ Nessuno: 0, Piccolo: rg.stadio_piccolo_costo, Medio: rg.stadio_medio_costo, Grande: rg.stadio_grande_costo }} />
+      </Scheda>
+
+      <Scheda titolo="⚖️ Penalità in punti">
+        <p className="mb-2 text-xs text-slate-400">Punti tolti in classifica (es. quota in ritardo, casi decisi dai partecipanti). Un numero negativo li restituisce.</p>
+        <Penalita squadre={sq.map((s) => ({ id: s.id, nome: s.nome }))} />
+      </Scheda>
 
       <Scheda titolo="✏️ Correzione di cassa">
         <p className="mb-2 text-xs text-slate-400">Positivo = entrata, negativo = uscita. Resta nello storico con il motivo.</p>
