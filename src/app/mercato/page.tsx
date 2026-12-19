@@ -29,8 +29,25 @@ function Descrizione({ o, nome }: { o: Operazione; nome: Record<number, string> 
   }
   if (o.tipo === "rinnovo") return <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> rinnova {String(d.giocatore)}: {String(d.anni)} anni a {String(d.stipendio)} (bonus {String(d.bonus)})</p>;
   if (o.tipo === "svincolo") return <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> svincola {String(d.giocatore)} (paga {String(d.costo)})</p>;
+  if (o.tipo === "prestito") {
+    const sq = (x: number | null) => nome[x ?? 0];
+    return (
+      <div className="text-sm">
+        <p><b>{sq(o.da_squadra_id)}</b> presta <b>{String(d.giocatore)}</b> a <b>{sq(o.a_squadra_id)}</b></p>
+        <p className="text-xs text-slate-400">Fino al 30/6/{Number(d.fino) + 1} · {String(d.percentuale)}% dello stipendio ({String(d.stipendio)}) a chi lo riceve{d.riscatto !== null && d.riscatto !== undefined ? ` · obbligo di riscatto a ${String(d.riscatto)}` : ""}</p>
+      </div>
+    );
+  }
+  if (o.tipo === "estero") {
+    const t = String(d.tipo);
+    const txt = t === "estero" ? `cede all'estero ${String(d.giocatore)} (+${String(d.importo)})` : t === "prestito_chiudi" ? `chiude il contratto di ${String(d.giocatore)}, in prestito fuori dalla Serie A (+${String(d.importo)})` : t === "prestito_tieni" ? `tiene ${String(d.giocatore)}, in prestito fuori dalla Serie A` : `riaccoglie ${String(d.giocatore)} dal prestito fuori dalla Serie A`;
+    return <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> {txt}</p>;
+  }
+  if (o.tipo === "stadio") return <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> porta lo stadio da {String(d.da)} a {String(d.a)} (paga {String(d.costo)})</p>;
   if (o.tipo === "acquisto") return <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> compra all&apos;asta {String(d.giocatore)} a {String(d.prezzo)} ({String(d.anni)} anni, stipendio {String(d.stipendio)})</p>;
-  if (o.tipo === "u21") return <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> prende all&apos;asta U21 {String(d.giocatore)} a {String(d.prezzo)}</p>;
+  if (o.tipo === "u21") return d.contratto
+    ? <p className="text-sm"><b>{nome[o.da_squadra_id ?? 0]}</b> mette sotto contratto l&apos;U21 promosso {String(d.giocatore)}: {String(d.anni)} anni a {String(d.stipendio)}</p>
+    : <p className="text-sm"><b>{nome[o.a_squadra_id ?? 0]}</b> prende all&apos;asta U21 {String(d.giocatore)} a {String(d.prezzo)}</p>;
   return <p className="text-sm">{o.tipo}</p>;
 }
 
@@ -39,7 +56,7 @@ async function Contenuto({ searchParams }: { searchParams: Promise<{ chiedi?: st
   const nome = Object.fromEntries(sq.map((s) => [s.id, s.nome])) as Record<number, string>;
   const mia = profilo?.squadra_id ?? null;
   const admin = profilo?.ruolo === "admin";
-  const aperte = ops.filter((o) => o.tipo === "scambio" && (o.stato === "proposta" || o.stato === "in_votazione"));
+  const aperte = ops.filter((o) => (o.tipo === "scambio" || o.tipo === "prestito") && (o.stato === "proposta" || o.stato === "in_votazione"));
   const storico = ops.filter((o) => !aperte.includes(o)).slice(0, 30);
   const righe = ctt.filter((c) => !c.in_prestito_a).map((c) => ({
     id: c.id, nome: c.nome, ruoli: c.ruoli, quotazione: c.quotazione, stipendio: c.stipendio, anni: c.anni_residui, squadra_id: c.squadra_id,
@@ -56,8 +73,8 @@ async function Contenuto({ searchParams }: { searchParams: Promise<{ chiedi?: st
                   <Descrizione o={o} nome={nome} />
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${o.stato === "in_votazione" ? "bg-amber-900 text-amber-200" : "bg-slate-800 text-slate-300"}`}>{STATI[o.stato]}</span>
                 </div>
-                {o.stato === "proposta" && mia === o.a_squadra_id && <AzioniOperazione id={o.id} ruolo="ricevente" />}
-                {mia === o.da_squadra_id && <AzioniOperazione id={o.id} ruolo="proponente" />}
+                {o.stato === "proposta" && mia === o.a_squadra_id && <AzioniOperazione id={o.id} ruolo="ricevente" tipo={o.tipo === "prestito" ? "prestito" : "scambio"} />}
+                {mia === o.da_squadra_id && (o.stato === "proposta" || o.tipo === "scambio") && <AzioniOperazione id={o.id} ruolo="proponente" tipo={o.tipo === "prestito" ? "prestito" : "scambio"} />}
                 {o.stato === "in_votazione" && admin && <AzioniOperazione id={o.id} ruolo="admin_voto" />}
               </li>
             ))}
@@ -73,7 +90,7 @@ async function Contenuto({ searchParams }: { searchParams: Promise<{ chiedi?: st
         ) : (
           <p className="text-sm text-slate-400">Per proporre scambi devi <Link href="/accedi" className="text-sky-300 underline">entrare</Link> come allenatore.</p>
         )}
-        <p className="mt-3 text-xs text-slate-500">Valido da solo se la differenza di valore (quotazioni attuali + conguaglio) è al massimo 10; oltre, decide la maggioranza degli altri. Il conguaglio si può pagare in 2, 4 o 6 rate alle date delle tranche. Bloccati: chi ha la cassa negativa non può ricevere giocatori, e nessuno può superare 55 anni di contratto. Rinnovi e svincoli si fanno dalla scheda del giocatore.</p>
+        <p className="mt-3 text-xs text-slate-500">Valido da solo se la differenza di valore (quotazioni attuali + conguaglio) è al massimo 10; oltre, decide la maggioranza degli altri. Il conguaglio si può pagare in 2, 4 o 6 rate alle date delle tranche. I prestiti si propongono dalla scheda del giocatore. Bloccati: chi ha la cassa negativa non può ricevere giocatori, e nessuno può superare 55 anni di contratto. Rinnovi e svincoli si fanno dalla scheda del giocatore.</p>
       </Scheda>
 
       <Scheda titolo="🗂️ Storico">
