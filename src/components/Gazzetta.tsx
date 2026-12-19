@@ -18,7 +18,7 @@ function comunicato(o: Operazione, nome: Record<number, string>): string | null 
   }
 }
 
-export default async function Gazzetta({ giornata, compatta = false }: { giornata?: number; compatta?: boolean }) {
+export default async function Gazzetta({ giornata }: { giornata?: number }) {
   const [sq, pt, pres, ctt, ops, st] = await Promise.all([squadre(), partite(), presidenti(), contratti(), operazioni(30), stagioneAttiva()]);
   const giocate = giornateGiocate(pt);
   if (!giocate.length) return null;
@@ -49,7 +49,7 @@ export default async function Gazzetta({ giornata, compatta = false }: { giornat
             <p className="mt-1 font-serif text-[15px] leading-snug">{p.testo}</p>
           </article>
         )}
-        {!compatta && gz.articoli.map((a, i) => (
+        {gz.articoli.map((a, i) => (
           <article key={i} className="border-t border-slate-400/60 pt-2">
             {a.etichetta && <p className="text-[11px] font-bold text-rose-700">{a.etichetta}</p>}
             <h4 className="font-serif text-base font-bold leading-tight">{a.titolo}</h4>
@@ -57,11 +57,32 @@ export default async function Gazzetta({ giornata, compatta = false }: { giornat
             <p className="font-serif text-sm leading-snug">{a.testo}</p>
           </article>
         ))}
-        {compatta && gz.articoli.length > 0 && (
-          <ul className="space-y-1 border-t border-slate-400/60 pt-2 font-serif text-sm">
-            {gz.articoli.map((a, i) => <li key={i}>• <b>{a.titolo}</b></li>)}
-          </ul>
+
+        {gz.rompipallone.length > 0 && (
+          <aside className="rounded-lg border-2 border-dashed border-rose-800/60 bg-[#fff8e6] px-3 py-2">
+            <p className="font-serif text-sm font-black italic text-rose-800">🎈 Il Rompipallone di Lo Josef</p>
+            <ul className="mt-1 space-y-1.5 font-serif text-[15px] leading-snug">{gz.rompipallone.map((t, i) => <li key={i}>«{t}»</li>)}</ul>
+          </aside>
         )}
+
+        {gz.pagelle.length > 0 && (
+          <div className="border-t-2 border-slate-900 pt-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider">📝 Le pagelle dei presidenti</p>
+            <ul className="mt-1 space-y-1 text-sm">
+              {gz.pagelle.map((p, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className={`w-6 shrink-0 text-center font-serif text-lg font-black ${p.voto >= 7 ? "text-emerald-800" : p.voto >= 6 ? "text-slate-800" : "text-rose-800"}`}>{p.voto}</span>
+                  <span className="font-serif leading-snug"><b>{p.presidente}</b> <span className="text-xs text-slate-600">({p.squadra})</span> — {p.commento}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {gz.numero && (
+          <p className="border-t border-slate-400/60 pt-2 font-serif text-sm"><span className="text-[11px] font-bold uppercase tracking-wider">🔢 Il numero della giornata</span><br />{gz.numero}</p>
+        )}
+
         <div className="grid gap-3 border-t-2 border-slate-900 pt-2 sm:grid-cols-2">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider">📊 Classifica e dintorni</p>
@@ -72,7 +93,7 @@ export default async function Gazzetta({ giornata, compatta = false }: { giornat
             <ul className="mt-1 space-y-1 font-serif text-sm italic">{gz.radiomercato.map((t, i) => <li key={i}>{t}</li>)}</ul>
           </div>
         </div>
-        {!compatta && gz.ufficiale.length > 0 && (
+        {gz.ufficiale.length > 0 && (
           <div className="border-t border-slate-400/60 pt-2">
             <p className="text-[11px] font-bold uppercase tracking-wider">📜 Comunicati ufficiali (questi sono veri)</p>
             <ul className="mt-1 space-y-0.5 text-sm">{gz.ufficiale.map((t, i) => <li key={i}>{t}</li>)}</ul>
@@ -82,15 +103,12 @@ export default async function Gazzetta({ giornata, compatta = false }: { giornat
           <p className="text-[11px] font-bold uppercase tracking-wider">🎤 Hanno detto</p>
           <ul className="mt-1 space-y-0.5 font-serif text-sm">{gz.dichiarazioni.map((t, i) => <li key={i}>{t}</li>)}</ul>
         </div>
-        {compatta ? (
-          <Link href="/gazzetta" className="block text-center text-sm font-semibold text-sky-800 underline">Leggi il giornale intero e l&apos;archivio →</Link>
-        ) : (
-          <nav className="flex flex-wrap justify-center gap-1 border-t border-slate-400/60 pt-2 text-xs">
-            {giocate.map((x) => (
-              <Link key={x} href={`/gazzetta?g=${x}`} className={`rounded px-2 py-0.5 ${x === g ? "bg-slate-900 text-[#f4ecd8]" : "bg-slate-900/10"}`}>{x}ª</Link>
-            ))}
-          </nav>
-        )}
+        <nav className="flex flex-wrap justify-center gap-1 border-t border-slate-400/60 pt-2 text-xs">
+          <span className="w-full text-center text-[11px] uppercase tracking-wider text-slate-600">Archivio</span>
+          {giocate.map((x) => (
+            <Link key={x} href={`/gazzetta?g=${x}`} className={`rounded px-2 py-0.5 ${x === g ? "bg-slate-900 text-[#f4ecd8]" : "bg-slate-900/10"}`}>{x}ª</Link>
+          ))}
+        </nav>
       </div>
     </section>
   );
