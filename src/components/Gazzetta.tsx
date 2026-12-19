@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { contratti, operazioni, partite, presidenti, squadre, stagioneAttiva } from "@/lib/dati";
-import { generaGiornale, giornateGiocate } from "@/lib/gazzetta";
+import { generaGiornale, giornateGiocate, type GiocCronaca } from "@/lib/gazzetta";
+import { leggi } from "@/lib/db";
 import type { Operazione } from "@/lib/tipi";
 
 // testo "ufficiale" (vero) delle ultime operazioni eseguite
@@ -23,6 +24,7 @@ export default async function Gazzetta({ giornata }: { giornata?: number }) {
   const giocate = giornateGiocate(pt);
   if (!giocate.length) return null;
   const g = giornata && giocate.includes(giornata) ? giornata : giocate[giocate.length - 1];
+  const cron = await leggi<{ squadra_id: number; giocatori: GiocCronaca[] }>("cronache", { eq: { stagione_id: st?.id ?? 0, giornata: g } });
   const nomePres = new Map(pres.map((p) => [Number(p.squadra_id), p.nomi]));
   const nome = Object.fromEntries(sq.map((s) => [s.id, s.nome])) as Record<number, string>;
   const ufficiale = ops.filter((o) => o.stato === "eseguita").map((o) => comunicato(o, nome)).filter((x): x is string => !!x).slice(0, 5);
@@ -31,6 +33,7 @@ export default async function Gazzetta({ giornata }: { giornata?: number }) {
     pt, g, st?.id ?? 0,
     ctt.filter((c) => !c.in_prestito_a).map((c) => ({ nome: c.nome, squadra_id: c.squadra_id, quotazione: c.quotazione })),
     ufficiale,
+    Object.fromEntries(cron.map((c) => [c.squadra_id, c.giocatori])),
   );
   const p = gz.principale;
 
