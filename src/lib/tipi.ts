@@ -8,7 +8,7 @@ export type Squadra = {
 export type Contratto = {
   id: number; giocatore_id: number; squadra_id: number; stipendio: number; stagione_inizio: number; stagione_fine: number;
   prezzo_acquisto: number; prima_asta: boolean; invernale: boolean; rinnovo_stipendio: number | null; rinnovo_anni: number | null;
-  fuori_serie_a: boolean; note: string | null; nome: string; ruoli: string; squadra_a: string | null; quotazione: number;
+  fuori_serie_a: boolean; note: string | null; creato_il: string; nome: string; ruoli: string; squadra_a: string | null; quotazione: number;
   anni_residui: number; in_prestito_a: number | null; prestito_percentuale: number | null; prestito_fino: number | null; squadra_in_campo: number;
 };
 
