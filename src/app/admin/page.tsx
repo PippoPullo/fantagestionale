@@ -7,7 +7,8 @@ import { utenteCorrente } from "@/lib/sessione";
 import { clientAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import type { Movimento } from "@/lib/tipi";
-import { Asta, Correzione, EseguiScadenze, FineStagione, Storna } from "./Pannello";
+import { Asta, Correzione, EseguiScadenze, FineStagione, ProvaPosta, Storna } from "./Pannello";
+import { postaAttiva } from "@/lib/posta";
 import { giocatori } from "@/lib/dati";
 
 export const metadata = { title: "Pannello admin" };
@@ -90,6 +91,10 @@ async function Contenuto() {
             <li key={r.id} className="flex gap-2 py-1"><span className="shrink-0 text-slate-500">{fmt(r.creato_il)}</span><span className="flex-1">{r.azione}</span><span className="shrink-0 text-slate-500">{r.user_id ? email[r.user_id]?.split("@")[0] : "sistema"}</span></li>
           ))}
         </ul>
+      </Scheda>
+
+      <Scheda titolo="📧 Notifiche email">
+        <ProvaPosta attiva={postaAttiva()} />
       </Scheda>
 
       <Scheda titolo="💾 Esporta e inviti">

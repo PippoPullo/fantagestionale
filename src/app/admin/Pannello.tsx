@@ -155,3 +155,20 @@ export function FineStagione({ chiusura, apertura }: { chiusura: Passo; apertura
     </div>
   );
 }
+
+export function ProvaPosta({ attiva }: { attiva: boolean }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <div className="text-sm">
+      <p className={attiva ? "text-emerald-400" : "text-amber-300"}>{attiva ? "✓ Notifiche attive: le mail partono da sole a ogni proposta, risposta e votazione." : "Notifiche spente: mancano POSTA_UTENTE e POSTA_PASSWORD su Vercel."}</p>
+      {attiva && (
+        <button onClick={async () => {
+          setMsg("invio…");
+          const r = await fetch("/api/notifica/prova", { method: "POST" }).then((x) => x.json()).catch(() => ({ ok: false, errore: "errore di rete" }));
+          setMsg(r.ok ? "Inviata: controlla la tua casella ✓" : r.errore);
+        }} className="mt-2 rounded-lg bg-sky-500 px-3 py-2 font-semibold text-slate-950">📬 Mandami una mail di prova</button>
+      )}
+      {msg && <p className="mt-1 text-xs text-amber-300">{msg}</p>}
+    </div>
+  );
+}
