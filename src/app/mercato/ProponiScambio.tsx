@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { chiama } from "@/lib/azioni";
+import { chiama, notifica } from "@/lib/azioni";
 
 export type Riga = { id: number; nome: string; ruoli: string; quotazione: number; stipendio: number; anni: number; squadra_id: number };
 type Squadra = { id: number; nome: string };
@@ -37,9 +37,10 @@ export default function ProponiScambio({ mia, squadre, contratti, chiedi }: { mi
 
   async function invia() {
     setAttesa(true);
-    const r = await chiama("proponi_scambio", { p_a_squadra: altra, p_miei: miei, p_suoi: suoi, p_conguaglio: cong, p_nota: nota, p_rate: cong === 0 ? 1 : rate });
+    const r = await chiama<{ id?: number }>("proponi_scambio", { p_a_squadra: altra, p_miei: miei, p_suoi: suoi, p_conguaglio: cong, p_nota: nota, p_rate: cong === 0 ? 1 : rate });
     setAttesa(false);
     if (!r.ok) { setErr(r.errore); return; }
+    notifica(r.dati?.id);
     setFatto("Proposta inviata: la vede l'altra squadra in Mercato."); setMiei([]); setSuoi([]); setCong(0); setNota(""); setRate(1);
     router.refresh();
   }

@@ -65,6 +65,8 @@ async function Contenuto({ searchParams }: { searchParams: Promise<{ chiedi?: st
         ) : <p className="text-sm text-slate-400">Nessuna proposta in corso.</p>}
       </Scheda>
 
+      <Link href="/simulatore" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">🧮 Prima di proporre: prova i conti nel simulatore “cosa succede se”</Link>
+
       <Scheda titolo="➕ Nuova proposta di scambio">
         {mia ? (
           <ProponiScambio mia={mia} squadre={sq.map((s) => ({ id: s.id, nome: s.nome }))} contratti={righe} chiedi={chiedi ? Number(chiedi) : undefined} />

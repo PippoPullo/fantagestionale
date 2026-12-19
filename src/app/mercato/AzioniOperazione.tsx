@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { chiama } from "@/lib/azioni";
+import { chiama, notifica } from "@/lib/azioni";
 
 export default function AzioniOperazione({ id, ruolo }: { id: number; ruolo: "ricevente" | "proponente" | "admin_voto" }) {
   const router = useRouter();
@@ -16,6 +16,7 @@ export default function AzioniOperazione({ id, ruolo }: { id: number; ruolo: "ri
     const r = await chiama<{ stato?: string }>(fn, args);
     setAttesa(false); setConf("");
     if (!r.ok) { setMsg(r.errore); return; }
+    notifica(id);
     setMsg(r.dati?.stato === "in_votazione" ? "Accettato: ora serve il voto degli altri, poi l'admin registra l'esito." : ok);
     router.refresh();
   }
