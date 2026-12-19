@@ -10,10 +10,22 @@ import { inviaPosta } from "@/lib/posta";
 export async function POST(request: NextRequest) {
   const admin = clientAdmin();
   if (!admin) return NextResponse.json({ errore: "Accesso non configurato: manca la chiave su Vercel." }, { status: 500 });
-  const { email } = (await request.json().catch(() => ({}))) as { email?: string };
+  const { email, codice: cod } = (await request.json().catch(() => ({}))) as { email?: string; codice?: string };
   const mail = String(email || "").trim().toLowerCase();
   const { data: invito } = await admin.from("inviti").select("email, ruolo, nome").eq("email", mail).maybeSingle();
   if (!invito) return NextResponse.json({ errore: "Questa email non è tra quelle della lega. Controlla di averla scritta giusta." }, { status: 403 });
+
+  // secondo passo dell'admin: il codice della mail, scritto nel sito (serve all'app sulla schermata Home
+  // dell'iPhone, che non condivide l'accesso con Safari: lì il link non basta)
+  if (cod) {
+    const sb = await clientServer();
+    const token = String(cod).replace(/\D/g, "");
+    let { error: e } = await sb.auth.verifyOtp({ email: mail, token, type: "email" });
+    if (e) ({ error: e } = await sb.auth.verifyOtp({ email: mail, token, type: "magiclink" }));
+    if (e) return NextResponse.json({ errore: "Codice sbagliato o scaduto: usa quello dell'ultima mail." }, { status: 400 });
+    await sb.rpc("segna_accesso");
+    return NextResponse.json({ ok: true, entrato: true });
+  }
 
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: mail });
   const codice = data?.properties?.hashed_token;
@@ -21,8 +33,11 @@ export async function POST(request: NextRequest) {
 
   if (invito.ruolo === "admin") {
     const link = `${request.nextUrl.origin}/entra#t=${codice}`;
-    await inviaPosta([mail], "🔑 Il tuo link per entrare in FantaBrucone",
-      `Ciao${invito.nome ? " " + invito.nome : ""}, ecco il tuo link per entrare come admin:\n${link}\n\nApri il link e premi "Entra". Vale 24 ore e una sola volta.`);
+    const otp = data.properties.email_otp;
+    await inviaPosta([mail], `🔑 FantaBrucone: codice ${otp}`,
+      `Ciao${invito.nome ? " " + invito.nome : ""}, per entrare come admin:\n\n` +
+      `• dall'app sulla schermata Home: scrivi questo codice nella pagina Accedi → ${otp}\n` +
+      `• dal browser: apri il link e premi "Entra" → ${link}\n\nVale 24 ore e una sola volta.`);
     return NextResponse.json({ ok: true, mail: true });
   }
 
