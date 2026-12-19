@@ -52,6 +52,7 @@ async function Contenuto() {
         </ul>
         <p className="mt-2 text-xs text-slate-400">Fallo dallo stesso browser con cui hai aperto il link della mail: resti collegato e non devi più rifare l&apos;accesso.</p>
       </Scheda>
+      <Link href="/simulatore" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">🧮 Cosa succede se… (simulatore)</Link>
       <Link href="/regolamento" className="block rounded-xl bg-slate-800 px-4 py-3 text-center text-sm text-sky-300">📖 Regolamento</Link>
       <form action="/esci" method="post">
         <button className="w-full rounded-xl bg-slate-800 px-4 py-3 text-sm text-slate-300">Esci</button>
