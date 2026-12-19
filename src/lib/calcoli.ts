@@ -47,7 +47,7 @@ export const STADI: Record<string, string> = {
   Grande: "75.000 posti · +1,5 in casa",
 };
 
-// Ordine a parità di punti: come Leghe Fantacalcio (decisione D29 del 16/12/2026):
+// Ordine a parità di punti: come Leghe Fantacalcio (decisione D29 del 16/12/2026, confermata il 19/12/2026):
 // differenza reti, gol fatti, punteggio fanta totale.
 type RigaCl = { squadra_id: number; punti: number; dr: number; gf: number; fanta_totali: number };
 

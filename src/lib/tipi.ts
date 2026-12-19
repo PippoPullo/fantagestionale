@@ -2,7 +2,7 @@ export type Stagione = { id: number; nome: string; attiva: boolean; giornata_a_i
 
 export type Squadra = {
   id: number; nome: string; sigla: string; stadio_nome: string | null; stadio_livello: string;
-  cassa: number; monte_ingaggi: number; anni_contratto: number; giocatori: number; u21_spesi: number;
+  cassa: number; monte_ingaggi: number; anni_contratto: number; giocatori: number; u21_spesi: number; u21_disponibile?: number | null;
 };
 
 export type Contratto = {

@@ -35,3 +35,17 @@ async function leggiLocale<T>(tabella: string, opz: Opzioni): Promise<T[]> {
   // numeric → number, come fa Supabase
   return res.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) && k !== "nome" ? Number(v) : v]))) as T[];
 }
+
+/** Funzione del database senza parametri (es. presidenti()). */
+export async function funzione<T>(nome: string): Promise<T[]> {
+  await connection();
+  if (process.env.LOCAL_PG) {
+    const { Pool } = await import("pg");
+    const g = globalThis as unknown as { __pool?: InstanceType<typeof Pool> };
+    g.__pool ??= new Pool({ connectionString: process.env.LOCAL_PG });
+    return (await g.__pool.query(`select * from ${nome.replace(/[^a-z_]/g, "")}()`)).rows as T[];
+  }
+  const { data, error } = await supabase.rpc(nome);
+  if (error) throw new Error(`Errore in ${nome}: ${error.message}`);
+  return (data ?? []) as T[];
+}

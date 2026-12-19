@@ -1,5 +1,5 @@
 import "server-only";
-import { leggi } from "@/lib/db";
+import { funzione, leggi } from "@/lib/db";
 import { ordinaClassifica } from "@/lib/calcoli";
 import type { Operazione, Contratto, ContrattoStorico, Giocatore, PuntoFvm, QuotazioneGiornata, PuntoQuotazione, Statistica, Movimento, Partita, Regola, RigaClassifica, Squadra, Stagione, Under21 } from "@/lib/tipi";
 
@@ -48,3 +48,8 @@ export const under21Giocatore = (id: number) => leggi<Under21>("under21", { eq: 
 export const storicoFvm = (id: number) => leggi<PuntoFvm>("fvm_storico", { eq: { giocatore_id: id }, order: [["data"]] });
 export const quotazioniGiornata = (id: number) => leggi<QuotazioneGiornata>("quotazioni_giornata", { eq: { giocatore_id: id }, order: [["giornata"]] });
 export const operazioni = (limit = 80) => leggi<Operazione>("operazioni", { order: [["creato_il", false]], limit });
+
+export const cassaGiorno = (squadraId: number) =>
+  leggi<{ squadra_id: number; giorno: string; cassa: number }>("v_cassa_giorno", { eq: { squadra_id: squadraId }, order: [["giorno"]] });
+
+export const presidenti = () => funzione<{ squadra_id: number; nomi: string }>("presidenti");
