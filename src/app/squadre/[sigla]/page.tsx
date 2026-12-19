@@ -3,17 +3,18 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Caricamento, Numero, Pagina, Ruolo, Scheda } from "@/components/ui";
 import { luxuryTax, ordineRuolo, STADI } from "@/lib/calcoli";
-import { classifica, contratti, giocatori, movimenti, regole, squadre, stagioneAttiva, under21 } from "@/lib/dati";
+import { cassaGiorno, classifica, contratti, giocatori, movimenti, regole, squadre, stagioneAttiva, under21 } from "@/lib/dati";
+import GraficoCassa from "@/components/GraficoCassa";
 
 async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
   const { sigla } = await params;
   const tutte = await squadre();
   const s = tutte.find((x) => x.sigla.toLowerCase() === sigla.toLowerCase());
   if (!s) notFound();
-  const [rg, st, cl, propri, inPrestito, mov, u21, gioc] = await Promise.all([
+  const [rg, st, cl, propri, inPrestito, mov, u21, gioc, andamento] = await Promise.all([
     regole(), stagioneAttiva(), classifica(), contratti(s.id),
     contratti().then((c) => c.filter((x) => x.in_prestito_a === s.id)),
-    movimenti(s.id), under21(s.id), giocatori(),
+    movimenti(s.id), under21(s.id), giocatori(), cassaGiorno(s.id),
   ]);
   const nomeSq = Object.fromEntries(tutte.map((t) => [t.id, t.nome]));
   const nomeG = Object.fromEntries(gioc.map((g) => [g.id, g]));
@@ -94,7 +95,12 @@ async function Dettaglio({ params }: { params: Promise<{ sigla: string }> }) {
             ))}
           </ul>
         )}
+        {s.u21_disponibile != null && <p className="mt-2 text-sm">Budget U21 disponibile: <b className="tabular-nums">{s.u21_disponibile}</b> (30 a stagione, cumulabile)</p>}
         <p className="mt-2 text-xs text-slate-400">Non pesano sugli stipendi. Alla 6ª presenza in formazione passano in prima squadra (contratto entro il 30 giugno).</p>
+      </Scheda>
+
+      <Scheda titolo="📈 Andamento della cassa">
+        <GraficoCassa punti={andamento.map((p) => ({ giorno: p.giorno, cassa: p.cassa }))} />
       </Scheda>
 
       <Scheda titolo="💰 Movimenti di cassa">
